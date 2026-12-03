@@ -83,9 +83,9 @@
     \end{scope}
 
     % Body axes
-    \draw[->, ink, line width=0.8pt] (0.09, 0) -- (0.82, 0) node[below right=-2pt, font=\footnotesize] {$x_B$};
-    \draw[->, ink, line width=0.8pt] (0, 0.09) -- (0, 0.70) node[pos=0.72, left=1pt, font=\footnotesize] {$y_B$};
-    \node[font=\scriptsize, ink] at (-0.26, -0.25) {CG};
+    \draw[->, ink, line width=0.8pt] (0.09, 0) -- (0.82, 0) node[below=4pt, font=\footnotesize] {$x_B$};
+    \draw[->, ink, line width=0.8pt] (0, 0.09) -- (0, 0.68) node[pos=0.68, left=3pt, font=\footnotesize] {$y_B$};
+    \node[font=\scriptsize, ink] at (-0.28, -0.26) {CG};
 
     % Clean callouts
     \draw[muted, line width=0.5pt] (-0.24, 1.38) -- (-0.64, 1.62) node[left, font=\footnotesize, navy] {Ailerons $\delta_a$};
@@ -181,7 +181,7 @@
     \node[font=\scriptsize\bfseries, steel] at (axis cs:1.5, 1.05) {Hover};
     \node[font=\scriptsize\bfseries, ink] at (axis cs:7.5, 1.05) {Transition};
     \node[font=\scriptsize\bfseries, navy] at (axis cs:15.2, 1.05) {Cruise};
-    \node[font=\scriptsize, ink] at (axis cs:10.4, 0.50) {$V_0\!=\!8.5$};
+    \node[font=\scriptsize, ink] at (axis cs:11.1, 0.50) {$V_0\!=\!8.5$};
 
     % Curves: sigma = q^2/(q^2+q0^2) = V^4 / (V^4 + 8.5^4)
     \addplot[navy, line width=1.15pt, domain=0:18, samples=120] {(x^4)/(x^4 + 8.5^4)};

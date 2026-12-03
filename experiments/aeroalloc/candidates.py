@@ -275,6 +275,14 @@ CANDIDATE_CONFIGS = {
         alpha_aero=0.85,
         alpha_push=0.28, alpha_push_emg=0.42,
     ),
+    "c8_dmag_pro": dict(
+        use_dob=True, k_dob=0.55, beta_dob=0.20, use_stall_guard=True, max_cruise_tilt_deg=42.0,
+        use_dmag=True, d0_dmag=3.8,
+        alpha_omega=0.40, eta_omega=0.58,
+        alpha_quad=0.22, eta_quad=0.72, alpha_quad_emg=0.46,
+        alpha_aero=0.88,
+        alpha_push=0.22, alpha_push_emg=0.68,
+    ),
 }
 
 

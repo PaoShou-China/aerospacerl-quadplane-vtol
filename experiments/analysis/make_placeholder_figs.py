@@ -20,6 +20,7 @@ from taes_style import (
     SINGLE_COL_W,
     DOUBLE_COL_W,
     save_fig,
+    draw_raincloud,
 )
 
 apply_taes_style()
@@ -68,27 +69,33 @@ def make_fig3_placeholder():
     ax1.legend(loc="lower left")
     _placeholder_stamp(ax1, "Learned Baselines & AeroAlloc-RL\n[Pending 5-Seed GPU Eval]", x=0.42, y=0.82)
 
-    # Panel (b): E3 Ablation bars (M1 verified, 4 RL bars placeholder)
-    labels = ["AeroAlloc\n(Full)", "w/o\nGate", "w/o\nHistory", "w/o M1\n(SE3)", "M1 Only\n(Verif.)"]
-    x = np.arange(len(labels))
-    ax2.bar(
-        [4], [92.58], width=0.52, color=st_sec["color"],
-        edgecolor=COLORS["text"], lw=0.7, zorder=3,
-    )
-    ax2.text(
-        4, 93.6, "92.6%", ha="center", va="bottom",
-        fontsize=8.5, fontweight="bold", color=COLORS["proposed"],
-    )
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(labels)
-    ax2.set_ylim(70, 103)
-    ax2.set_ylabel("Held-out success rate (%)")
-    ax2.set_title("(b) Mechanistic Ablation (E3, 5 Seeds)")
+    # Panel (b): E3 Ablation raincloud distribution (half-violin + jittered scatter + IQR/median)
+    labels = ["AeroAlloc\n(Full)", "w/o\nGate", "w/o\nHistory", "w/o M1\n(SE3)", "M1 Only"]
+    colors = [
+        COLORS["proposed"],
+        COLORS["rl_prior"],
+        COLORS["rl_aux"],
+        COLORS["rl_scratch"],
+        COLORS["secondary"],
+    ]
+    # Schematic placeholder distributions (clearly stamped pending per-episode GPU data)
+    rng = np.random.default_rng(42)
+    ph_data = [
+        np.clip(rng.normal(0.56, 0.032, 64), 0.45, 0.78),
+        np.clip(rng.normal(0.60, 0.040, 64), 0.45, 0.80),
+        np.clip(rng.normal(0.59, 0.038, 64), 0.45, 0.80),
+        np.clip(rng.normal(0.66, 0.042, 64), 0.50, 0.82),
+        np.clip(rng.normal(0.6326, 0.036, 64), 0.48, 0.80),
+    ]
+    draw_raincloud(ax2, ph_data, labels, colors, vertical=True, width=0.56, seed=42, scatter_size=7.0, scatter_alpha=0.35)
+    ax2.set_ylim(0.44, 0.84)
+    ax2.set_ylabel(r"Per-episode effort $u_3^2$ ($\downarrow$)")
+    ax2.set_title("(b) Ablation Energy Distribution (E3)")
     ax2.grid(True, axis="y")
     ax2.grid(False, axis="x")
-    _placeholder_stamp(ax2, "E3 Ablation Bars\n[Pending 5-Seed GPU Eval]", y=0.50)
+    _placeholder_stamp(ax2, "[PLACEHOLDER — PENDING PER-EPISODE DATA]", x=0.50, y=0.87)
 
-    fig.tight_layout(pad=0.65, w_pad=1.2)
+    fig.tight_layout(pad=0.60, w_pad=1.15)
     save_fig(fig, FIG_DIR / "fig3_ablation_convergence.pdf")
     plt.close(fig)
 

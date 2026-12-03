@@ -23,6 +23,7 @@ from taes_style import (
     SINGLE_COL_W,
     DOUBLE_COL_W,
     save_fig,
+    draw_raincloud,
 )
 
 apply_taes_style()
@@ -89,44 +90,37 @@ def make_fig3_ablation(e2_e3):
     ax1.set_title("(a) Accuracy vs. Hover-Rotor Energy (E2)")
     ax1.legend(loc="lower left", fontsize=8.0)
 
-    # Panel (b): E3 Ablation vertical bar comparison
+    # Panel (b): E3 Ablation raincloud distribution (wired to real per-episode quad_u2 arrays)
     abl_order = ["aeroalloc_rl", "ablation_no_gate", "ablation_no_hist", "ablation_se3_base", "dp_alloc_indi"]
     short_lbl = {
         "aeroalloc_rl": "AeroAlloc\n(Full)",
         "ablation_no_gate": "w/o\nGate",
         "ablation_no_hist": "w/o\nHistory",
         "ablation_se3_base": "w/o M1\n(SE3)",
-        "dp_alloc_indi": "M1 Only\n(No RL)",
+        "dp_alloc_indi": "M1 Only",
     }
-    xs, srs, sr_errs, colors, labels = [], [], [], [], []
-    for idx, m in enumerate(abl_order):
+    data_list, colors, labels = [], [], []
+    for m in abl_order:
         if m not in e2_e3:
             continue
-        xs.append(idx)
-        srs.append(e2_e3[m]["mean"]["success_rate"] * 100.0)
-        sr_errs.append(e2_e3[m]["std"]["success_rate"] * 100.0)
+        entry = e2_e3[m]
+        if "per_episode" in entry and "quad_u2" in entry["per_episode"]:
+            arr = entry["per_episode"]["quad_u2"]
+        elif "per_seed" in entry:
+            arr = [r["quad_u2"] for r in entry["per_seed"] if "quad_u2" in r]
+        else:
+            arr = [entry["mean"]["quad_u2"]]
+        data_list.append(arr)
         colors.append(STYLE[m]["color"])
         labels.append(short_lbl[m])
 
-    x = np.arange(len(xs))
-    bars = ax2.bar(
-        x, srs, yerr=sr_errs, width=0.56, color=colors, edgecolor=COLORS["text"],
-        linewidth=0.7, capsize=2.8, error_kw=dict(lw=0.9), alpha=0.92, zorder=3,
-    )
-    for b, val in zip(bars, srs):
-        ax2.text(
-            b.get_x() + b.get_width() / 2, val + 1.2, f"{val:.1f}%",
-            ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=COLORS["proposed"],
-        )
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(labels)
-    ax2.set_ylim(max(0, min(srs) - 12), min(106, max(srs) + 10))
-    ax2.set_ylabel("Held-out success rate (%)")
-    ax2.set_title("(b) Component Ablation (E3, 5 Seeds)")
+    draw_raincloud(ax2, data_list, labels, colors, vertical=True, width=0.56, seed=42)
+    ax2.set_ylabel(r"Per-episode effort $u_3^2$ ($\downarrow$)")
+    ax2.set_title("(b) Ablation Energy Distribution (E3)")
     ax2.grid(True, axis="y")
     ax2.grid(False, axis="x")
 
-    fig.tight_layout(pad=0.65, w_pad=1.1)
+    fig.tight_layout(pad=0.60, w_pad=1.15)
     save_fig(fig, FIG_DIR / "fig3_ablation_convergence.pdf")
     plt.close(fig)
 

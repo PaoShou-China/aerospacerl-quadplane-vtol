@@ -168,3 +168,106 @@ def save_fig(fig: plt.Figure, out_path: str | Path, also_png: bool = False) -> N
     fig.savefig(pdf_path, format="pdf")
     if also_png:
         fig.savefig(p.with_suffix(".png"), format="png", dpi=300)
+
+
+def draw_raincloud(
+    ax: plt.Axes,
+    data_list: list,
+    labels: list[str],
+    colors: list[str],
+    *,
+    vertical: bool = True,
+    width: float = 0.56,
+    seed: int = 42,
+    scatter_size: float = 8.0,
+    scatter_alpha: float = 0.42,
+    violin_alpha: float = 0.28,
+    max_points: int = 256,
+) -> None:
+    """Draw a publication-grade half-violin + jittered scatter + IQR/median raincloud plot.
+
+    Follows the unified IEEE TAES AerospaceRL visual identity:
+    - Left/top half: smooth KDE half-violin with restrained fill and crisp border
+    - Right/bottom half: deterministic jittered individual episode scatter points
+    - Center: dark IQR bar [Q25, Q75] + white-filled median marker
+    """
+    import numpy as np
+
+    rng = np.random.default_rng(seed)
+    positions = np.arange(len(data_list), dtype=float)
+
+    for idx, (raw, color) in enumerate(zip(data_list, colors)):
+        arr = np.asarray(raw, dtype=float)
+        arr = arr[np.isfinite(arr)]
+        if arr.size == 0:
+            continue
+        pos = positions[idx]
+
+        # 1. Half-violin (KDE) on the negative offset side
+        if arr.size >= 3 and np.std(arr) > 1e-12:
+            vp = ax.violinplot(
+                [arr],
+                positions=[pos],
+                vert=vertical,
+                widths=width,
+                showmeans=False,
+                showmedians=False,
+                showextrema=False,
+            )
+            body = vp["bodies"][0]
+            verts = body.get_paths()[0].vertices
+            if vertical:
+                verts[:, 0] = np.minimum(verts[:, 0], pos)
+            else:
+                verts[:, 1] = np.maximum(verts[:, 1], pos)
+            body.set_facecolor(color)
+            body.set_edgecolor(color)
+            body.set_linewidth(0.9)
+            body.set_alpha(violin_alpha)
+            body.set_zorder(2)
+
+        # 2. Deterministic jittered scatter on the positive offset side
+        pts = arr
+        if pts.size > max_points:
+            pts = rng.choice(pts, size=max_points, replace=False)
+        jitter = rng.uniform(0.06, width * 0.46, size=pts.size)
+        if vertical:
+            ax.scatter(
+                pos + jitter,
+                pts,
+                s=scatter_size,
+                color=color,
+                alpha=scatter_alpha,
+                edgecolors="none",
+                zorder=3,
+                rasterized=(pts.size > 120),
+            )
+        else:
+            ax.scatter(
+                pts,
+                pos - jitter,
+                s=scatter_size,
+                color=color,
+                alpha=scatter_alpha,
+                edgecolors="none",
+                zorder=3,
+                rasterized=(pts.size > 120),
+            )
+
+        # 3. IQR whisker [Q25, Q75] + white-centered median dot
+        q25, med, q75 = np.percentile(arr, [25, 50, 75])
+        if vertical:
+            ax.plot([pos, pos], [q25, q75], color=COLORS["text"], lw=2.0, solid_capstyle="round", zorder=4)
+            ax.scatter([pos], [med], s=22, facecolor=COLORS["bg"], edgecolor=color, lw=1.3, zorder=5)
+        else:
+            ax.plot([q25, q75], [pos, pos], color=COLORS["text"], lw=2.0, solid_capstyle="round", zorder=4)
+            ax.scatter([med], [pos], s=22, facecolor=COLORS["bg"], edgecolor=color, lw=1.3, zorder=5)
+
+    if vertical:
+        ax.set_xticks(positions)
+        ax.set_xticklabels(labels)
+        ax.set_xlim(-0.55, len(data_list) - 0.45)
+    else:
+        ax.set_yticks(positions)
+        ax.set_yticklabels(labels)
+        ax.set_ylim(-0.55, len(data_list) - 0.45)
