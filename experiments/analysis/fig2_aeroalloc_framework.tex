@@ -1,0 +1,213 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds}
+\usepackage{newtxtext,newtxmath}
+
+\definecolor{ink}{RGB}{31,41,51}
+\definecolor{navy}{RGB}{22,58,95}
+\definecolor{steel}{RGB}{43,138,158}
+\definecolor{amber}{RGB}{217,138,43}
+\definecolor{rust}{RGB}{184,58,58}
+\definecolor{muted}{RGB}{74,85,96}
+\definecolor{tintbg}{RGB}{248,250,252}
+\definecolor{tintbox}{RGB}{234,242,248}
+\definecolor{tintgate}{RGB}{253,246,234}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Stealth,
+    line cap=round,
+    line join=round,
+    box/.style={rectangle, draw=ink, fill=white, line width=0.7pt, inner sep=0pt},
+    m1box/.style={rectangle, draw=steel, fill=white, line width=0.8pt, inner sep=0pt},
+    m2box/.style={rectangle, draw=navy, fill=tintbox, line width=0.85pt, inner sep=0pt},
+    gatebox/.style={rectangle, draw=amber, fill=tintgate, line width=0.85pt, inner sep=0pt},
+    sum/.style={circle, draw=ink, fill=white, line width=0.75pt, inner sep=0pt, minimum size=0.44cm, font=\footnotesize\bfseries},
+    wire/.style={->, line width=0.75pt, ink},
+    dashwire/.style={->, line width=0.65pt, steel, densely dashed},
+    dotwire/.style={->, line width=0.65pt, muted, densely dotted},
+    junc/.style={circle, fill=ink, inner sep=0pt, minimum size=2.4pt}
+]
+
+% =====================================================================
+% ZONE A: QUADPLANE PLANT & NOISY SENSOR
+% =====================================================================
+\node[box, minimum width=2.55cm, minimum height=1.52cm] (plant) at (0, 2.38) {};
+\node[font=\footnotesize\bfseries, ink] at (0, 2.95) {Quadplane Plant};
+% Mini quadplane silhouette
+\begin{scope}[shift={(-0.24, 2.32)}, scale=0.38]
+    \draw[ink, line width=0.7pt, fill=tintbox] (-0.24, -1.15) -- (0.20, -1.15) -- (0.24, 1.15) -- (-0.24, 1.15) -- cycle;
+    \draw[ink, line width=0.7pt, fill=white] (-1.05, -0.09) -- (0.95, -0.10) -- (1.15, 0) -- (0.95, 0.10) -- (-1.05, 0.09) -- cycle;
+    \draw[ink, line width=0.65pt, fill=tintbox] (-1.15, -0.46) -- (-0.86, -0.42) -- (-0.86, 0.42) -- (-1.15, 0.46) -- cycle;
+    \draw[ink, line width=0.95pt] (-0.68, 0.56) -- (0.66, 0.56);
+    \draw[ink, line width=0.95pt] (-0.68, -0.56) -- (0.66, -0.56);
+    \foreach \rx/\ry in {0.62/0.56, 0.62/-0.56, -0.64/0.56, -0.64/-0.56} {
+        \draw[steel, line width=0.6pt, densely dashed, fill=white, fill opacity=0.85] (\rx, \ry) circle (0.25);
+        \fill[navy] (\rx, \ry) circle (0.05);
+    }
+    \draw[->, rust, line width=0.8pt] (1.18, 0) -- (1.68, 0);
+\end{scope}
+% Mini wind waves
+\begin{scope}[shift={(0.72, 2.42)}]
+    \draw[->, rust, line width=0.6pt] (0.38, 0.10) .. controls (0.25, 0.18) and (0.14, 0.02) .. (0.02, 0.10);
+    \draw[->, rust, line width=0.6pt] (0.38, -0.10) .. controls (0.25, -0.02) and (0.14, -0.18) .. (0.02, -0.10);
+    \node[font=\scriptsize, rust] at (0.18, -0.34) {$\mathbf{w},\,\boldsymbol{\xi}$};
+\end{scope}
+\node[font=\scriptsize, ink] at (0, 1.76) {$SE(3)$ + Wind + DR};
+
+% Sensor box
+\node[box, minimum width=2.55cm, minimum height=0.96cm] (sensor) at (0, 0.28) {};
+\node[font=\footnotesize\bfseries, ink] at (0, 0.58) {Sensor ($z^{-1}$)};
+\draw[steel, line width=0.7pt] (-0.98, 0.12) -- (-0.84, 0.22) -- (-0.70, 0.06) -- (-0.56, 0.26) -- (-0.42, 0.10) -- (-0.28, 0.20);
+\node[font=\footnotesize, ink] at (0.48, 0.16) {$\mathbf{o}_t\in\mathbb{R}^{47}$};
+
+% =====================================================================
+% ZONE B UPPER: M1 DYNAMIC-PRESSURE ALLOCATOR
+% =====================================================================
+\node[m1box, minimum width=3.05cm, minimum height=1.42cm] (m1a) at (3.78, 2.40) {};
+\node[font=\footnotesize\bfseries, navy] at (3.78, 2.93) {M1a: Lift Offload};
+% Mini sigma(q) S-curve
+\begin{scope}[shift={(2.45, 1.90)}]
+    \draw[->, ink, line width=0.55pt] (0, 0) -- (1.08, 0) node[right=-1pt, font=\scriptsize] {$\bar{q}$};
+    \draw[->, ink, line width=0.55pt] (0, 0) -- (0, 0.74);
+    \draw[navy, line width=0.95pt] plot[smooth, domain=0:0.96] (\x, {0.66*(\x^3)/(\x^3 + 0.45^3)});
+    \draw[steel, line width=0.75pt, densely dashed] plot[smooth, domain=0:0.96] (\x, {0.66*(1 - (\x^3)/(\x^3 + 0.45^3))});
+    \node[font=\scriptsize, navy] at (0.76, 0.62) {$\sigma$};
+\end{scope}
+\node[font=\footnotesize, ink, align=left] at (4.48, 2.28) {$\hat{L}_w\Rightarrow\mathbf{F}_q$\\$\boldsymbol{\tau}_{\mathrm{des}}$\scriptsize\,(INDI)};
+
+% M1b: Weighted QP Allocation (wider box with generous margin around equation)
+\node[m1box, minimum width=4.25cm, minimum height=1.52cm] (m1b) at (8.10, 2.40) {};
+\node[font=\footnotesize\bfseries, navy] at (8.10, 2.97) {M1b: Weighted QP Alloc.};
+\node[font=\scriptsize, ink] at (8.10, 2.54) {$\min\|\mathbf{u}_m\|_{W}^2\!+\!\lambda_{\mathrm{qp}}\|B_m\mathbf{u}_m\!-\!\boldsymbol{\tau}_{\mathrm{des}}\|^2$};
+\draw[steel, fill=tintbox, line width=0.6pt] (6.40, 1.80) rectangle (7.60, 2.08);
+\node[font=\scriptsize, navy] at (7.00, 1.94) {Rotors};
+\draw[->, navy, line width=0.7pt] (7.68, 1.94) -- (8.46, 1.94) node[midway, above=-1pt, font=\scriptsize] {$\bar{q}\!\uparrow$};
+\draw[amber, fill=tintgate, line width=0.6pt] (8.54, 1.80) rectangle (9.80, 2.08);
+\node[font=\scriptsize, amber] at (9.17, 1.94) {Surfaces};
+
+% =====================================================================
+% ZONE B LOWER: M2 AUTHORITY-GATED RESIDUAL POLICY
+% =====================================================================
+\node[m2box, fill=white, minimum width=2.45cm, minimum height=1.34cm] (m2a) at (3.48, 0.28) {};
+\node[font=\footnotesize\bfseries, navy] at (3.48, 0.78) {M2a: History};
+\foreach \i/\lbl/\op in {0/$t\!-\!3$/12, 1/$t\!-\!2$/24, 2/$t\!-\!1$/38, 3/$t$/55} {
+    \draw[navy, fill=steel!\op!white, line width=0.55pt] (2.40 + \i*0.54, 0.06) rectangle (2.88 + \i*0.54, 0.50);
+    \node[font=\scriptsize, ink] at (2.64 + \i*0.54, 0.28) {\lbl};
+}
+\node[font=\scriptsize, ink] at (3.48, -0.20) {$\mathbf{h}_t \in \mathbb{R}^{21}$};
+
+% M2b: Residual Actor
+\node[m2box, minimum width=2.35cm, minimum height=1.34cm] (m2b) at (6.55, 0.28) {};
+\node[font=\footnotesize\bfseries, navy] at (6.55, 0.78) {M2b: Actor $\pi_\theta$};
+\begin{scope}[shift={(5.72, -0.22)}]
+    \foreach \idx/\y in {1/0.10, 2/0.33, 3/0.56, 4/0.79} {
+        \node[circle, draw=navy, fill=white, inner sep=0pt, minimum size=3.8pt] (in\idx) at (0, \y) {};
+    }
+    \foreach \idx/\y in {1/0.16, 2/0.44, 3/0.72} {
+        \node[circle, draw=navy, fill=steel!35!white, inner sep=0pt, minimum size=4.0pt] (ha\idx) at (0.55, \y) {};
+        \node[circle, draw=navy, fill=steel!35!white, inner sep=0pt, minimum size=4.0pt] (hb\idx) at (1.10, \y) {};
+    }
+    \foreach \idx/\y in {1/0.22, 2/0.44, 3/0.66} {
+        \node[circle, draw=amber, fill=tintgate, inner sep=0pt, minimum size=3.8pt] (out\idx) at (1.65, \y) {};
+    }
+    \foreach \ia in {1,2,3,4} {
+        \foreach \ib in {1,2,3} {
+            \draw[navy!50, line width=0.4pt] (in\ia) -- (ha\ib);
+        }
+    }
+    \foreach \ia in {1,2,3} {
+        \foreach \ib in {1,2,3} {
+            \draw[navy!50, line width=0.4pt] (ha\ia) -- (hb\ib);
+            \draw[navy!50, line width=0.4pt] (hb\ia) -- (out\ib);
+        }
+    }
+\end{scope}
+
+% M2c: Authority Gate
+\node[gatebox, minimum width=2.45cm, minimum height=1.34cm] (m2c) at (9.65, 0.28) {};
+\node[font=\footnotesize\bfseries, amber] at (9.65, 0.78) {Authority Gate};
+\node[circle, draw=amber, fill=white, line width=0.7pt, inner sep=0pt, minimum size=0.42cm, font=\footnotesize, text=amber] (mul) at (8.92, 0.24) {$\times$};
+\node[font=\scriptsize, amber] at (8.92, -0.18) {$G(\hat{\bar{q}})$};
+\begin{scope}[shift={(9.42, -0.06)}]
+    \draw[ink, line width=0.55pt] (0, 0) -- (1.22, 0);
+    \filldraw[fill=steel!70!white, draw=navy, line width=0.5pt] (0.08, 0) rectangle (0.34, 0.44);
+    \filldraw[fill=amber!65!white, draw=amber, line width=0.5pt] (0.48, 0) rectangle (0.74, 0.56);
+    \draw[ink, line width=0.75pt] (0.88, 0.02) -- (1.14, 0.02);
+    \node[font=\scriptsize, navy] at (0.21, -0.16) {$\omega$};
+    \node[font=\scriptsize, amber] at (0.61, -0.16) {$\delta$};
+    \node[font=\scriptsize, ink] at (1.01, -0.16) {$a_6$};
+\end{scope}
+
+% =====================================================================
+% ZONE C: SUMMING JUNCTION & SATURATION LIMITER
+% =====================================================================
+\node[sum] (sum) at (11.75, 1.40) {$+$};
+
+\node[box, draw=navy, line width=0.85pt, minimum width=1.60cm, minimum height=1.18cm] (clip) at (13.20, 1.40) {};
+\node[font=\footnotesize\bfseries, navy] at (13.20, 1.78) {Box Clip};
+\begin{scope}[shift={(13.20, 1.24)}]
+    \draw[muted, line width=0.45pt] (-0.54, 0) -- (0.54, 0);
+    \draw[muted, line width=0.45pt] (0, -0.34) -- (0, 0.34);
+    \draw[navy, line width=1.05pt] (-0.48, -0.24) -- (-0.22, -0.24) -- (0.22, 0.24) -- (0.48, 0.24);
+    \node[font=\scriptsize, ink] at (0.42, 0.34) {$+1$};
+    \node[font=\scriptsize, ink] at (-0.42, -0.34) {$-1$};
+\end{scope}
+
+% Offline PPO strip
+\node[rectangle, draw=muted, fill=white, densely dotted, line width=0.7pt,
+      minimum width=5.60cm, minimum height=0.46cm, font=\footnotesize, text=ink] (offline) at (6.55, -1.08)
+    {Offline PPO + Domain Randomization};
+
+% =====================================================================
+% BACKGROUND ZONE FRAMES
+% =====================================================================
+\begin{scope}[on background layer]
+    \node[rectangle, draw=muted, densely dashed, fill=tintbg, line width=0.6pt,
+          fit=(plant)(sensor), inner xsep=7pt, inner ysep=10pt,
+          label={[font=\footnotesize\bfseries, text=muted, yshift=-1pt]above:A.\,POMDP Plant}] (zoneA) {};
+    \node[rectangle, draw=navy, fill=tintbg, line width=0.75pt,
+          fit=(m1a)(m1b)(m2a)(m2b)(m2c), inner xsep=8pt, inner ysep=10pt,
+          label={[font=\footnotesize\bfseries, text=navy, yshift=-1pt]above:B.\,AeroAlloc-RL Unified Controller (40 Hz Online)}] (zoneB) {};
+    \node[rectangle, draw=muted, densely dashed, fill=tintbg, line width=0.6pt,
+          fit=(sum)(clip), inner xsep=6pt, inner ysep=10pt,
+          label={[font=\footnotesize\bfseries, text=muted, yshift=-1pt]above:C.\,Actuation}] (zoneC) {};
+\end{scope}
+
+% =====================================================================
+% ORTHOGONAL SIGNAL ROUTING
+% =====================================================================
+\draw[wire] (plant.south) -- (sensor.north);
+
+\coordinate (obs_tap) at (1.76, 0.28);
+\draw[wire] (sensor.east) -- (m2a.west) node[pos=0.52, above=1.5pt, fill=white, inner sep=1pt, font=\footnotesize] {$\mathbf{o}_t$};
+\node[junc] at (obs_tap) {};
+\draw[wire] (obs_tap) |- (m1a.west);
+
+\draw[wire, steel] (m1a.east) -- (m1b.west);
+\draw[wire, steel] (m1b.east) -| (sum.north) node[pos=0.28, above=1.5pt, fill=white, inner sep=1pt, font=\footnotesize, steel] {$\mathbf{u}_{\mathrm{alloc},t}$};
+
+% Dashed authority/allocator bus
+\draw[dashwire] (m1b.south) -- ++(0,-0.34) -| (m2a.north) node[pos=0.25, above=1.5pt, font=\scriptsize, steel] {$\mathbf{u}_{\mathrm{alloc},t},\,\sigma(\hat{\bar{q}}_t)$};
+\draw[dashwire, amber] (m1a.south) ++(0.65,0) |- ($(m2c.north)+(0,0.22)$) -- (m2c.north) node[pos=0.16, right, font=\scriptsize, amber] {$\sigma(\hat{\bar{q}}_t)$};
+
+\draw[wire, navy] (m2a.east) -- (m2b.west) node[midway, above, font=\scriptsize] {$\tilde{\mathbf{o}}_t$};
+\draw[wire, navy] (m2b.east) -- (m2c.west) node[midway, above, font=\scriptsize] {$\mathbf{r}_{\theta,t}$};
+\draw[wire, amber] (m2c.east) -| (sum.south);
+
+\draw[wire, navy] (sum.east) -- (clip.west);
+
+% Feedback rail below offline box
+\draw[wire, densely dashed, ink] (clip.south) -- ++(0, -2.42) -| (-1.86, 2.38) -- (plant.west);
+\node[font=\footnotesize, ink, fill=white, inner sep=1.5pt] at (12.15, -0.60) {$\mathbf{u}_t \in \mathbb{R}^8$};
+
+% Offline PPO update
+\draw[dotwire] (offline.north) -- (m2b.south) node[midway, right, font=\scriptsize, ink] {$\theta$};
+
+% Compact legible legend
+\node[font=\scriptsize, text=ink, anchor=west, align=left] at (-1.52, -1.08)
+    {Solid: 40 Hz path\\[-1pt]Dashed: feedback / $\sigma$\\[-1pt]Dotted: offline PPO};
+
+\end{tikzpicture}
+\end{document}

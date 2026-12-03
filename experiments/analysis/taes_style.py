@@ -1,0 +1,170 @@
+"""Unified IEEE TAES academic plotting style for the AerospaceRL paper series.
+
+Usage:
+    from taes_style import (
+        apply_taes_style,
+        COLORS,
+        METHOD_STYLES,
+        SINGLE_COL_W,
+        DOUBLE_COL_W,
+        save_fig,
+    )
+
+    apply_taes_style()
+"""
+
+from pathlib import Path
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+
+# Official IEEE TAES column widths (inches)
+SINGLE_COL_W = 3.45
+DOUBLE_COL_W = 7.10
+
+# Mandatory AerospaceRL IEEE TAES palette (colorblind-safe, grayscale-distinct)
+COLORS = {
+    "proposed": "#163A5F",      # Deep aerospace blue (primary / proposed method)
+    "classical": "#4A5560",     # Dark slate gray (primary classical GNC baseline)
+    "secondary": "#2B8A9E",     # Muted teal (MPC / optimization / secondary classical)
+    "rl_prior": "#D98A2B",      # Warm amber (Residual RL / BC-RL baseline)
+    "rl_scratch": "#6E5A9E",    # Muted purple (PPO / FlashSAC scratch baseline)
+    "rl_aux": "#4F81BD",        # Steel blue (auxiliary ablation variant)
+    "constraint": "#B83A3A",    # Muted crimson (constraint limit / violation / failure)
+    "target": "#3B7A57",        # Muted sage green (target / reference / safe zone)
+    "grid": "#DCE3EA",          # Light cool gray (gridlines)
+    "text": "#1F2933",          # Dark charcoal (axes, spines, labels)
+    "bg": "#FFFFFF",            # Pure white background
+    "panel_bg": "#F8FAFC",      # Subtle light tint for diagram boxes only
+}
+
+# Canonical role-locked curve styles (same method = same color + linestyle + marker)
+METHOD_STYLES = {
+    "proposed": {
+        "color": COLORS["proposed"],
+        "linestyle": "-",
+        "linewidth": 1.8,
+        "marker": "o",
+        "markersize": 3.8,
+        "zorder": 5,
+    },
+    "classical": {
+        "color": COLORS["classical"],
+        "linestyle": "--",
+        "linewidth": 1.35,
+        "marker": "s",
+        "markersize": 3.4,
+        "zorder": 3,
+    },
+    "secondary": {
+        "color": COLORS["secondary"],
+        "linestyle": "-.",
+        "linewidth": 1.35,
+        "marker": "^",
+        "markersize": 3.6,
+        "zorder": 3,
+    },
+    "rl_prior": {
+        "color": COLORS["rl_prior"],
+        "linestyle": (0, (3, 1.5)),
+        "linewidth": 1.35,
+        "marker": "D",
+        "markersize": 3.3,
+        "zorder": 4,
+    },
+    "rl_scratch": {
+        "color": COLORS["rl_scratch"],
+        "linestyle": ":",
+        "linewidth": 1.35,
+        "marker": "v",
+        "markersize": 3.5,
+        "zorder": 2,
+    },
+    "rl_aux": {
+        "color": COLORS["rl_aux"],
+        "linestyle": (0, (5, 2, 1, 2)),
+        "linewidth": 1.25,
+        "marker": "P",
+        "markersize": 3.5,
+        "zorder": 2,
+    },
+    "constraint": {
+        "color": COLORS["constraint"],
+        "linestyle": "--",
+        "linewidth": 1.1,
+        "zorder": 4,
+    },
+    "target": {
+        "color": COLORS["target"],
+        "linestyle": "-",
+        "linewidth": 1.1,
+        "zorder": 2,
+    },
+}
+
+
+def apply_taes_style() -> None:
+    """Apply the unified IEEE TAES scholarly matplotlib rcParams."""
+    mpl.rcParams.update(
+        {
+            # Typography: strictly Times New Roman + STIX math, visually matched
+            # to IEEE TAES 10 pt body text when drawn at 1:1 column width
+            # (SINGLE_COL_W = 3.45 in or DOUBLE_COL_W = 7.10 in).
+            "font.family": "serif",
+            "font.serif": ["Times New Roman", "Times", "Nimbus Roman", "STIXGeneral"],
+            "mathtext.fontset": "stix",
+            "font.size": 9.5,
+            "axes.titlesize": 10.0,
+            "axes.titleweight": "normal",
+            "axes.labelsize": 9.5,
+            "xtick.labelsize": 8.5,
+            "ytick.labelsize": 8.5,
+            "legend.fontsize": 8.5,
+            "figure.titlesize": 10.0,
+            # Axes, spines, ticks, grid
+            "figure.facecolor": COLORS["bg"],
+            "axes.facecolor": COLORS["bg"],
+            "axes.edgecolor": COLORS["text"],
+            "axes.linewidth": 0.75,
+            "axes.labelcolor": COLORS["text"],
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "axes.grid": True,
+            "grid.color": COLORS["grid"],
+            "grid.linewidth": 0.5,
+            "grid.linestyle": "-",
+            "grid.alpha": 0.75,
+            "xtick.color": COLORS["text"],
+            "ytick.color": COLORS["text"],
+            "xtick.direction": "in",
+            "ytick.direction": "in",
+            "xtick.major.width": 0.65,
+            "ytick.major.width": 0.65,
+            "xtick.major.size": 3.0,
+            "ytick.major.size": 3.0,
+            # Lines & legends
+            "lines.linewidth": 1.4,
+            "lines.markersize": 3.6,
+            "legend.frameon": True,
+            "legend.facecolor": COLORS["bg"],
+            "legend.edgecolor": COLORS["grid"],
+            "legend.framealpha": 0.92,
+            "legend.borderpad": 0.35,
+            "legend.handlelength": 2.0,
+            # Vector PDF font embedding (Type 42 TrueType)
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
+            "savefig.dpi": 300,
+            "savefig.bbox": "tight",
+            "savefig.pad_inches": 0.03,
+        }
+    )
+
+
+def save_fig(fig: plt.Figure, out_path: str | Path, also_png: bool = False) -> None:
+    """Save figure as vector PDF (and optional 300-dpi PNG preview)."""
+    p = Path(out_path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    pdf_path = p.with_suffix(".pdf")
+    fig.savefig(pdf_path, format="pdf")
+    if also_png:
+        fig.savefig(p.with_suffix(".png"), format="png", dpi=300)

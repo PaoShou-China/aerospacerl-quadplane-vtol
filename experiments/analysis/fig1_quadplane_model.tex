@@ -1,0 +1,195 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.markings}
+\usepackage{newtxtext,newtxmath}
+
+\definecolor{ink}{RGB}{31,41,51}
+\definecolor{navy}{RGB}{22,58,95}
+\definecolor{steel}{RGB}{43,138,158}
+\definecolor{rust}{RGB}{184,58,58}
+\definecolor{amber}{RGB}{217,138,43}
+\definecolor{muted}{RGB}{74,85,96}
+\definecolor{gridc}{RGB}{220,227,234}
+\definecolor{fillair}{RGB}{248,250,252}
+\definecolor{fillctrl}{RGB}{234,242,248}
+\definecolor{shade}{RGB}{253,246,234}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Stealth,
+    line cap=round,
+    line join=round,
+    axis/.style={->, thick, ink},
+    fvec/.style={->, line width=0.95pt},
+    dim/.style={<->, line width=0.45pt, muted},
+    cl/.style={dash pattern=on 6pt off 2pt on 1pt off 2pt, line width=0.4pt, muted}
+]
+
+% =====================================================================
+% PANEL (a): CAD-STYLE TOP VIEW (H-QUADPLANE GEOMETRY & ACTUATORS)
+% =====================================================================
+\begin{scope}[shift={(0,0)}, scale=1.02]
+    \node[font=\footnotesize\bfseries, navy] at (0, 2.08) {(a) Airframe Planform and Actuators ($\mathcal{F}_B$)};
+
+    % Centerlines
+    \draw[cl] (-1.85, 0) -- (2.15, 0);
+    \draw[cl] (0, -1.85) -- (0, 1.85);
+
+    % Main wing (tapered clean aerospace planform)
+    \filldraw[fill=fillair, draw=ink, line width=0.7pt]
+        (-0.32, -1.62) -- (0.28, -1.62) -- (0.34, -0.14) -- (0.34, 0.14) -- (0.28, 1.62) -- (-0.32, 1.62) -- (-0.32, -1.62) -- cycle;
+
+    % Ailerons (hatched / shaded trailing edge)
+    \filldraw[fill=fillctrl, draw=navy, line width=0.6pt] (-0.32, 0.88) rectangle (-0.15, 1.56);
+    \filldraw[fill=fillctrl, draw=navy, line width=0.6pt] (-0.32, -1.56) rectangle (-0.15, -0.88);
+
+    % Fuselage (streamlined nose to +x)
+    \filldraw[fill=white, draw=ink, line width=0.75pt]
+        (-1.42, -0.10) -- (1.15, -0.13) .. controls (1.42, -0.12) and (1.52, -0.05) .. (1.54, 0)
+        .. controls (1.52, 0.05) and (1.42, 0.12) .. (1.15, 0.13) -- (-1.42, 0.10) -- cycle;
+
+    % Horizontal tail + elevator
+    \filldraw[fill=fillair, draw=ink, line width=0.7pt]
+        (-1.54, -0.62) -- (-1.18, -0.56) -- (-1.18, 0.56) -- (-1.54, 0.62) -- cycle;
+    \filldraw[fill=fillctrl, draw=navy, line width=0.6pt] (-1.54, -0.56) rectangle (-1.40, 0.56);
+
+    % Twin H-booms
+    \draw[ink, line width=1.25pt] (-0.98, 0.78) -- (0.92, 0.78);
+    \draw[ink, line width=1.25pt] (-0.98, -0.78) -- (0.92, -0.78);
+
+    % 4 Vertical Lift Rotors with spin sense
+    \foreach \rx/\ry/\lbl/\ang in {0.86/0.78/$T_1$/35, 0.86/-0.78/$T_2$/-35, -0.90/0.78/$T_3$/145, -0.90/-0.78/$T_4$/-145} {
+        \filldraw[fill=white, fill opacity=0.88, draw=steel, line width=0.65pt, densely dashed] (\rx, \ry) circle (0.34);
+        \fill[navy] (\rx, \ry) circle (0.045);
+        \draw[->, steel, line width=0.5pt] (\rx, \ry) ++(\ang:0.24) arc (\ang:\ang+85:0.24);
+    }
+    \node[font=\scriptsize, navy] at (1.36, 1.05) {$T_1$};
+    \node[font=\scriptsize, navy] at (1.36, -1.05) {$T_2$};
+    \node[font=\scriptsize, navy] at (-1.38, 1.05) {$T_3$};
+    \node[font=\scriptsize, navy] at (-1.38, -1.05) {$T_4$};
+
+    % Pusher propeller disk & thrust vector
+    \draw[rust, line width=1.2pt] (1.58, -0.34) -- (1.58, 0.34);
+    \draw[fvec, rust] (1.60, 0) -- (2.18, 0) node[above, font=\scriptsize] {$T_p\mathbf{e}_1$};
+
+    % CG symbol (aerospace quadrant circle)
+    \begin{scope}[shift={(0,0)}]
+        \draw[ink, line width=0.55pt, fill=white] (0,0) circle (0.085);
+        \fill[ink] (0,0) -- (0.085,0) arc (0:90:0.085) -- cycle;
+        \fill[ink] (0,0) -- (-0.085,0) arc (180:270:0.085) -- cycle;
+    \end{scope}
+
+    % Body axes
+    \draw[->, ink, line width=0.8pt] (0.09, 0) -- (0.82, 0) node[below right=-2pt, font=\footnotesize] {$x_B$};
+    \draw[->, ink, line width=0.8pt] (0, 0.09) -- (0, 0.70) node[pos=0.72, left=1pt, font=\footnotesize] {$y_B$};
+    \node[font=\scriptsize, ink] at (-0.26, -0.25) {CG};
+
+    % Clean callouts
+    \draw[muted, line width=0.5pt] (-0.24, 1.38) -- (-0.64, 1.62) node[left, font=\footnotesize, navy] {Ailerons $\delta_a$};
+    \draw[muted, line width=0.5pt] (-1.48, -0.35) -- (-1.92, -0.35) node[left, font=\footnotesize, navy] {Tail $\delta_e$};
+    \draw[dim] (0.86, -1.76) -- (-0.90, -1.76) node[midway, below=1pt, font=\scriptsize, ink] {$2l_x$};
+\end{scope}
+
+% =====================================================================
+% PANEL (b): SIDE-VIEW LONGITUDINAL FORCES, MOMENTS & WIND TRIANGLE
+% =====================================================================
+\begin{scope}[shift={(5.30,0)}, scale=1.00]
+    \node[font=\footnotesize\bfseries, navy] at (0.10, 2.08) {(b) Longitudinal Forces \& Wind};
+
+    % Horizon reference
+    \draw[cl] (-1.95, 0) -- (2.15, 0);
+
+    % Airframe side profile (pitched slightly nose-up by 6 deg)
+    \begin{scope}[rotate=6]
+        % Fuselage spine
+        \filldraw[fill=fillair, draw=ink, line width=0.7pt]
+            (-1.35, -0.05) -- (1.18, -0.09) .. controls (1.36, -0.07) and (1.42, -0.02) .. (1.43, 0)
+            .. controls (1.42, 0.04) and (1.30, 0.09) .. (1.10, 0.10) -- (-1.35, 0.05) -- cycle;
+        % Airfoil section
+        \filldraw[fill=fillctrl, draw=navy, line width=0.65pt]
+            (-0.26, 0.04) .. controls (-0.05, 0.17) and (0.28, 0.16) .. (0.42, 0.07)
+            .. controls (0.20, 0.04) and (-0.08, 0.03) .. (-0.26, 0.04) -- cycle;
+        % Vertical tail
+        \filldraw[fill=fillctrl, draw=navy, line width=0.65pt]
+            (-1.35, 0.05) -- (-1.02, 0.05) -- (-1.22, 0.50) -- (-1.40, 0.50) -- cycle;
+        % Rotor pylons & disks
+        \foreach \rx in {-0.75, 0.72} {
+            \draw[ink, line width=0.7pt] (\rx, 0.07) -- (\rx, 0.28);
+            \draw[steel, line width=1.1pt] (\rx-0.28, 0.28) -- (\rx+0.28, 0.28);
+        }
+        % Pusher thrust along +x_B
+        \draw[fvec, rust] (1.44, 0) -- (2.10, 0) node[above=-1pt, font=\scriptsize] {$T_p$};
+        % Collective vertical thrust along +z_B
+        \draw[fvec, steel] (0, 0.12) -- (0, 1.38) node[right=1pt, font=\scriptsize] {$T_q\mathbf{e}_3$};
+        % Pitching moment arc
+        \draw[->, muted, line width=0.65pt] (-0.36, 0.45) arc (140:38:0.46);
+        \node[font=\scriptsize, muted] at (-0.64, 0.62) {$\tau_a,\tau_{\mathrm{cg}}$};
+    \end{scope}
+
+    % Air-relative velocity v_a (inclined downward -> positive AoA alpha)
+    \draw[fvec, ink, densely dashed] (0, 0) -- (1.42, -0.48) node[below, font=\scriptsize] {$\mathbf{v}_a = R^\top(\mathbf{v}-\mathbf{w})$};
+    % Lift L_w perpendicular to v_a
+    \draw[fvec, navy] (0.04, 0.10) -- (-0.34, 1.24) node[left=1pt, font=\scriptsize] {$L_w(\bar{q},\alpha)$};
+    % Drag D_a + f_r opposite v_a
+    \draw[fvec, rust] (0, 0) -- (-1.18, -0.36) node[below, font=\scriptsize] {$D_a + f_r$};
+    % Gravity mg straight down in inertial frame
+    \draw[fvec, ink] (0, 0) -- (0, -1.25) node[right=1pt, font=\scriptsize] {$m\mathbf{g}$};
+
+    % AoA angle arc
+    \draw[ink, line width=0.5pt] (0.72, 0.075) arc (6:-18.5:0.72);
+    \node[font=\scriptsize, ink] at (0.88, -0.09) {$\alpha$};
+
+    % CG symbol
+    \draw[ink, line width=0.55pt, fill=white] (0,0) circle (0.075);
+    \fill[ink] (0,0) -- (0.075,0) arc (0:90:0.075) -- cycle;
+    \fill[ink] (0,0) -- (-0.075,0) arc (180:270:0.075) -- cycle;
+
+    % Inertial frame triad (bottom-left)
+    \draw[->, ink, line width=0.65pt] (-1.78, -1.35) -- (-1.20, -1.35) node[right=-1pt, font=\scriptsize] {$x_I$};
+    \draw[->, ink, line width=0.65pt] (-1.78, -1.35) -- (-1.78, -0.77) node[above=-1pt, font=\scriptsize] {$z_I$};
+    \node[font=\scriptsize, ink] at (-1.50, -1.56) {$\mathcal{F}_I$};
+\end{scope}
+
+% =====================================================================
+% PANEL (c): PGFPLOTS DYNAMIC-PRESSURE AUTHORITY CURVE
+% =====================================================================
+\begin{scope}[shift={(8.85,-1.28)}]
+\begin{axis}[
+    width=4.45cm,
+    height=3.65cm,
+    scale only axis,
+    xmin=0, xmax=18,
+    ymin=-0.03, ymax=1.10,
+    xlabel={Airspeed $V_a$ (m/s), \;$\bar{q}=\tfrac{1}{2}\rho V_a^2$},
+    ylabel={Control authority weight},
+    xlabel style={font=\footnotesize, yshift=2pt},
+    ylabel style={font=\footnotesize, yshift=-2pt},
+    tick label style={font=\scriptsize},
+    axis lines=left,
+    axis line style={ink, line width=0.65pt},
+    grid=major,
+    grid style={draw=gridc, line width=0.5pt},
+    title={(c) Smooth Control Handover},
+    title style={font=\footnotesize\bfseries, color=navy, yshift=-3pt},
+]
+    % Transition band 3-12 m/s
+    \addplot[draw=none, fill=shade, forget plot] coordinates {(3, -0.03) (12, -0.03) (12, 1.10) (3, 1.10)} \closedcycle;
+    \draw[muted, densely dotted, line width=0.65pt] (axis cs:8.5, -0.03) -- (axis cs:8.5, 1.00);
+    \node[font=\scriptsize\bfseries, steel] at (axis cs:1.5, 1.05) {Hover};
+    \node[font=\scriptsize\bfseries, ink] at (axis cs:7.5, 1.05) {Transition};
+    \node[font=\scriptsize\bfseries, navy] at (axis cs:15.2, 1.05) {Cruise};
+    \node[font=\scriptsize, ink] at (axis cs:10.4, 0.50) {$V_0\!=\!8.5$};
+
+    % Curves: sigma = q^2/(q^2+q0^2) = V^4 / (V^4 + 8.5^4)
+    \addplot[navy, line width=1.15pt, domain=0:18, samples=120] {(x^4)/(x^4 + 8.5^4)};
+    \addplot[steel, line width=1.0pt, densely dashed, domain=0:18, samples=120] {1 - (x^4)/(x^4 + 8.5^4)};
+    \node[font=\scriptsize\bfseries, navy, align=center] at (axis cs:14.8, 0.72) {Aero $\sigma(\bar{q})$};
+    \node[font=\scriptsize\bfseries, steel, align=center] at (axis cs:14.8, 0.30) {Rotor $1\!-\!\sigma(\bar{q})$};
+\end{axis}
+\end{scope}
+
+\end{tikzpicture}
+\end{document}
