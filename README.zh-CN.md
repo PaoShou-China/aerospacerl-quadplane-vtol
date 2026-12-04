@@ -24,7 +24,7 @@
 
 本仓库包含基于 [AerospaceRL](https://github.com/PaoShou-China/aerospace-rl-benchmark) 开展的 **无显式模式切换复合翼 VTOL 全包线控制分配** 实验代码、训练/评测脚本与实验结果，解决悬停-过渡-巡航区间内多旋翼与气动面权威度连续迁移及强风/气动不确定性下的鲁棒飞行问题。
 
-- **作者单位：** 陈东和、龚钰轩、程林（通信作者）、龚胜平、吴迪 — 北京航空航天大学宇航学院。
+- **作者单位：** 陈东和、龚钰轩、程林（通信作者）、龚胜平、武迪 — 北京航空航天大学宇航学院。
 - **上游基准平台：** [PaoShou-China/aerospace-rl-benchmark](https://github.com/PaoShou-China/aerospace-rl-benchmark)（任务 ID：`quadplane`）。所有实验严格遵守原始基准动力学、观测/动作接口与成功判据，不做私自修改。
 
 ## 快速开始
