@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Mechanistic Ablation (E3, Realistic Aero + Dryden 0.3 + 18-Param DR) and 40 Hz Single-Step CPU Inference Latency (E6).}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}} l c c c c @{}}
+\toprule
+Variant & SR (\%) $\uparrow$ & $\overline{u_3^2}$ $\downarrow$ & $P_{\mathrm{idx}}$ $\downarrow$ & p99 (ms) $\downarrow$ \\
+\midrule
+\textbf{AeroAlloc-RL (Full)} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+w/o Gate ($G\!=\!\alpha I$) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+w/o History (47-D) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+w/o M1 (SE(3) base) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+M1 Only (no RL) & 92.6 & 0.633 & 0.691 & \texttt{[TBD]} \\
+\bottomrule
+\end{tabular*}
+\end{table}

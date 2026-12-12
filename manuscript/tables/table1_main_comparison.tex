@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\caption{Quantitative Comparison Across Strong Classical and Learning Baselines on Quadplane-VTOL Waypoint Flight (Held-Out Test Set: 256 Episodes $\times$ 5 Independent Seeds for Learned Policies; $\uparrow$ Higher Better, $\downarrow$ Lower Better; Statistical Significance Assessed via Two-Sided Welch's $t$-Test).}
+\label{tab:main_comparison}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c c c @{}}
+\toprule
+Method & Calm SR (\%) $\uparrow$ & Real.\ SR (\%) $\uparrow$ & Timeout (\%) $\downarrow$ & Crash (\%) $\downarrow$ & $\overline{u_3^2}$ $\downarrow$ & $P_{\mathrm{idx}}$ $\downarrow$ & Peak $|\phi|$ ($^\circ$) $\downarrow$ \\
+\midrule
+SE(3)+Pusher~\cite{lee2010geometric} & 98.4 & 87.5 & 10.9 & 1.6 & 0.680 & \texttt{[TBD]} & 68.5 \\
+DP-Alloc+INDI (M1, Ours) & \textbf{98.8} & \textbf{92.6} & \textbf{3.5} & 3.9 & \textbf{0.633} & 0.691 & 69.6 \\
+PPO-Scratch & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+BC+PPO & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+Residual-PPO~\cite{johannink2019residual} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+\midrule
+\textbf{AeroAlloc-RL (Ours)} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+\bottomrule
+\end{tabular*}
+\end{table*}
