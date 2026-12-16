@@ -67,7 +67,7 @@ This work was supported in part by the National Natural Science Foundation of Ch
 \maketitle
 
 \begin{abstract}
-Mode-switch-free control of quadplane vertical takeoff and landing (VTOL) aircraft across hover, transition, and cruise is difficult because lift-rotor authority is airspeed-independent whereas wing lift and control-surface moments scale with dynamic pressure. Under turbulent wind and aerodynamic uncertainty, rotor-dominant controllers pitch steeply and turn the wing into a high-drag brake, while purely analytical allocators degrade under unmeasured gusts, parameter mismatch, and actuator lag. We present AeroAlloc-RL, a unified 40~Hz framework coupling a smooth dynamic-pressure weighted quadratic-programming (QP) allocator with an authority-gated, history-conditioned residual reinforcement learning policy. The analytical allocator offloads vertical lift onto the wing and transfers roll/pitch moments from rotors to aerodynamic surfaces in closed form with incremental rate feedback. Conditioned on short-horizon causal history, the residual policy rejects unmeasured disturbances while physical authority gating eliminates low-speed surface chatter and high-speed rotor--surface conflict. We establish continuous actuator feasibility, bounded-residual practical stability on $SO(3)$, and $\mathcal{O}(1)$ onboard complexity. Across turbulent wind, domain-randomized, and out-of-distribution fault evaluations, AeroAlloc-RL improves mission completion with lower hover-rotor power and sub-millisecond latency.
+Mode-switch-free control of quadplane vertical takeoff and landing (VTOL) aircraft across hover, transition, and cruise is difficult because lift-rotor authority is airspeed-independent whereas wing lift and control-surface moments scale with dynamic pressure. Under turbulent wind and aerodynamic uncertainty, rotor-dominant controllers pitch steeply and turn the wing into a high-drag brake, while purely analytical allocators degrade under unmeasured gusts, parameter mismatch, and actuator lag. We present AeroAlloc-RL, a unified 40~Hz framework coupling a smooth dynamic-pressure weighted quadratic-programming (QP) allocator with an authority-gated, history-conditioned residual reinforcement learning policy. The analytical allocator offloads vertical lift onto the wing and transfers roll/pitch moments from rotors to aerodynamic surfaces in closed form with incremental rate feedback. Conditioned on short-horizon causal history, the residual policy rejects unmeasured disturbances while physical authority gating eliminates low-speed surface chatter and high-speed rotor--surface conflict. We establish continuous actuator feasibility, bounded-residual practical stability on $\mathrm{SO}(3)$, and $\mathcal{O}(1)$ onboard complexity. Across five-seed turbulent wind, domain-randomized, and out-of-distribution fault evaluations, AeroAlloc-RL sustains 98.5--99.7\% mission completion while cutting propulsion power by 19.1--37.8\% relative to strong learning baselines and reducing peak roll excursions by 25.7$^\circ$ at 0.85~ms p99 CPU latency.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -81,7 +81,7 @@ Control allocation, quadplane VTOL, transition flight, residual reinforcement le
 \begin{tabular}{@{}l @{\ } c @{\ } l@{}}
 $\mathcal{F}_I, \mathcal{F}_B, \mathcal{F}_W$ & = & Inertial (ENU), body, and wind frames \\
 $\mathbf{p}, \mathbf{v}, \mathbf{v}_b$ & = & Inertial position, velocity, and body velocity \\
-$R \in SO(3), \boldsymbol{\omega}$ & = & Attitude ($\mathcal{F}_B\!\to\!\mathcal{F}_I$), body rates $[p,q,r]^\top$ (rad/s) \\
+$R \in \mathrm{SO}(3), \boldsymbol{\omega}$ & = & Attitude ($\mathcal{F}_B\!\to\!\mathcal{F}_I$), body rates $[p,q,r]^\top$ (rad/s) \\
 $\mathbf{w}, \mathbf{v}_a, V_a$ & = & Wind, air-relative velocity, airspeed (m/s) \\
 $\alpha, \bar{q}, m, J$ & = & Angle of attack, dynamic pressure, mass, inertia \\
 $T_q, T_p$ & = & Quadrotor lift ($+z_B$) and pusher ($+x_B$) thrust \\
@@ -100,7 +100,7 @@ Quadplane vertical takeoff and landing (VTOL) aircraft combine four vertical lif
 
 The core challenge stems from physical authority asymmetry across the flight envelope: lift-rotor thrust and differential moments are airspeed-independent ($\mathcal{O}(1)$), whereas wing lift, induced drag, and control-surface moments scale with dynamic pressure $\bar{q}=\tfrac{1}{2}\rho V_a^2$. Without a physical mode switch, both actuator groups act simultaneously across the transition band. Pitching a quadplane steeply like a multirotor at moderate-to-high airspeed drives the wing to negative or post-stall angles of attack, turning it into an aerodynamic drag brake that inflates hover-rotor power. Conversely, offloading moments prematurely to aerodynamic surfaces at low airspeed erodes authority and invites gust-induced divergence~\cite{lu2023maneuverability,lu2024controllability}. Longitudinal center-of-gravity (CG) bias, propeller slipstream, unsteady lift lag, sensor latency, and servo rate limits, deadband, backlash, and asymmetry further compound this coupling.
 
-Classical hybrid-VTOL controllers follow two lineages. The first uses mode-switched cascades, gain scheduling, and trim-mapped reference shaping between hover and fixed-wing autopilots~\cite{xia2026quadplane,wang2023adaptive}. Although effective for straight-line transitions near nominal trim, static switching corridors degrade during agile 3D multi-waypoint maneuvers and under simultaneous mass, CG, and aerodynamic perturbations. Geometric $SE(3)$ trackers~\cite{lee2010geometric} eliminate discrete switching by flying as a pusher-assisted multirotor, but leaving aerodynamic surfaces idle wastes wing lift and amplifies drag-brake power in wind.
+Classical hybrid-VTOL controllers follow two lineages. The first uses mode-switched cascades, gain scheduling, and trim-mapped reference shaping between hover and fixed-wing autopilots~\cite{xia2026quadplane,wang2023adaptive}. Although effective for straight-line transitions near nominal trim, static switching corridors degrade during agile 3D multi-waypoint maneuvers and under simultaneous mass, CG, and aerodynamic perturbations. Geometric $\mathrm{SE}(3)$ trackers~\cite{lee2010geometric} eliminate discrete switching by flying as a pusher-assisted multirotor, but leaving aerodynamic surfaces idle wastes wing lift and amplifies drag-brake power in wind.
 
 The second classical lineage unifies the flight envelope via overactuated control allocation~\cite{johansen2013control}, nonlinear model predictive control (MPC)~\cite{bauersfeld2021mpc,lu2025tailsitter}, differential-flatness and energy-domain trajectory design~\cite{tal2023aerobatic,fan2025trajectory,fu2026gravity}, damping-invariant adaptive filtering~\cite{jiang2026notch}, and incremental nonlinear dynamic inversion (INDI)~\cite{smeur2020incremental,pfeifle2023minimum}. Notably, minimum-power incremental quadratic-programming (QP) allocation~\cite{pfeifle2023minimum} uses the $\bar{q}$-dependent effectiveness Jacobian $B_m(V_a)$ to shift lift and roll/pitch moments from hover rotors to aerodynamic surfaces as airspeed builds. However, analytical allocators require accurate airspeed $V_a$, well-identified effectiveness matrices, and clean angular-acceleration feedback; under unmeasured wind ($V_a \neq \|\mathbf{v}\|_2$), noisy delayed sensors, and nonlinear servo faults, model-based allocation suffers effectiveness mismatch.
 
@@ -108,14 +108,9 @@ Learning-based flight control offers a third lineage that adapts directly to non
 
 Thus, two gaps persist: analytical allocators capture $\bar{q}$ physics but lack online adaptability to unmeasured wind shear and actuator faults, whereas existing residual-RL controllers adapt to uncertainty but lack dynamic-pressure allocation structure to enforce physical authority boundaries.
 
-To bridge both paradigms, we formulate full-envelope quadplane flight as a constrained stochastic optimal control problem and propose \textbf{AeroAlloc-RL}, a unified 40~Hz mode-switch-free control allocation framework. Our main contributions are:
-\begin{enumerate}
-\item \emph{Mode-Switch-Free Dynamic-Pressure Allocator (M1):} A $C^\infty$ dynamic-pressure blending law that offloads vertical lift onto the wing, shares longitudinal thrust with the pusher, and allocates geometric-plus-INDI moments across rotors and aerodynamic surfaces via a closed-form weighted QP with saturation redistribution.
-\item \emph{Authority-Gated History-Conditioned Residual Policy (M2):} A 21-D causal state--action history summary and physical authority gate $G(\hat{\bar{q}})$ augmenting M1 directly on the flight-tracking reward, restoring observability of unmeasured wind and lag while enforcing zero surface residual at hover and smooth rotor offloading in cruise.
-\item \emph{Theoretical Guarantees and Full-Envelope Validation:} Proofs of continuous actuator feasibility, monotonic authority transfer, bounded-residual practical stability on $SO(3)$, and $\mathcal{O}(1)$ runtime, validated over five training seeds across six evaluation layers (calm alignment, realistic turbulence with 18-parameter domain randomization, ablations, wind/parameter sweeps, out-of-distribution stress, and latency profiling).
-\end{enumerate}
+To bridge both paradigms, we formulate full-envelope quadplane flight as a constrained stochastic optimal control problem and propose \textbf{AeroAlloc-RL}, a unified 40~Hz mode-switch-free allocation framework. Our contributions are threefold: (i) a $C^\infty$ dynamic-pressure allocator (M1) that offloads vertical lift onto the wing, shares longitudinal thrust with the pusher, and solves a closed-form weighted QP with INDI feedback and saturation redistribution; (ii) an authority-gated, 21-D causal-history residual policy (M2) augmenting M1 on the unchanged flight reward to reject unmeasured gusts and lag while enforcing zero surface residual at hover and smooth rotor offloading in cruise; and (iii) proofs of continuous feasibility, monotonic authority transfer, bounded-residual practical stability on $\mathrm{SO}(3)$, and $\mathcal{O}(1)$ runtime, validated over five seeds across six test regimes.
 
-Section~\ref{sec:problem} formulates the 6-DoF dynamics, attainable wrench structure, and stochastic optimal control problem. Section~\ref{sec:method} derives AeroAlloc-RL and its theoretical guarantees. Section~\ref{sec:results} presents numerical results, and Section~\ref{sec:conclusion} concludes the paper.
+The remainder of the paper formulates the 6-DoF optimal control problem (Section~\ref{sec:problem}), derives AeroAlloc-RL and its guarantees (Section~\ref{sec:method}), reports numerical results (Section~\ref{sec:results}), and concludes (Section~\ref{sec:conclusion}).
 
 % =====================================================================
 \section{Problem Formulation}
@@ -123,7 +118,7 @@ Section~\ref{sec:problem} formulates the 6-DoF dynamics, attainable wrench struc
 
 \subsection{Six-DoF Quadplane Dynamics}
 \label{sec:dynamics}
-Consider an overactuated lift-plus-cruise quadplane VTOL aircraft operating in an inertial East--North--Up (ENU) frame $\mathcal{F}_I$ with body frame $\mathcal{F}_B$ centered at the CG ($+x_B$ nose, $+y_B$ left wing, $+z_B$ upward) and wind frame $\mathcal{F}_W$, as shown in Fig.~\ref{fig:model}. The airframe carries four vertical lift rotors in an H-layout producing collective thrust $T_q$ along $+z_B$ and differential torque $\boldsymbol{\tau}_r\in\mathbb{R}^3$, a forward pusher generating axial thrust $T_p$ along $+x_B$, a fixed lifting wing with differential ailerons $\delta_a$, and a tail assembly with pitch/yaw deflection $\delta_e$.
+Consider an overactuated lift-plus-cruise quadplane VTOL aircraft operating in an inertial East--North--Up (ENU) frame $\mathcal{F}_I$ with body frame $\mathcal{F}_B$ centered at the CG ($+x_B$ nose, $+y_B$ left wing, $+z_B$ upward) and wind frame $\mathcal{F}_W$, as shown in Fig.~\ref{fig:model}. The airframe carries four vertical lift rotors in an H-layout producing collective thrust $T_q$ along $+z_B$ and differential torque $\boldsymbol{\tau}_r\in\mathbb{R}^3$, a forward pusher generating axial thrust $T_p$ along $+x_B$, a fixed lifting wing with differential ailerons $\delta_a$, and a tail assembly with pitch/yaw deflection $\delta_e$, collected as $\boldsymbol{\delta}=[\delta_a,\delta_e]^\top$.
 
 \begin{figure*}[t]
 \centering
@@ -132,16 +127,16 @@ Consider an overactuated lift-plus-cruise quadplane VTOL aircraft operating in a
 \label{fig:model}
 \end{figure*}
 
-Let $\mathbf{p}\in\mathbb{R}^3$ and $\mathbf{v}\in\mathbb{R}^3$ denote inertial position and velocity, $R\in SO(3)$ the body-to-inertial rotation matrix (parameterized by unit quaternion $\mathbf{q}\in\mathbb{S}^3$), and $\boldsymbol{\omega}=[p,q,r]^\top\in\mathbb{R}^3$ the body angular rate. Under ambient wind $\mathbf{w}(t,h)\in\mathbb{R}^3$, the air-relative body velocity is $\mathbf{v}_a = R^\top(\mathbf{v}-\mathbf{w})$ with true airspeed $V_a=\|\mathbf{v}_a\|_2$, angle of attack $\alpha = \operatorname{atan2}(-v_{a,z}, v_{a,x})$, sideslip $\beta = \arcsin(v_{a,y}/\max(V_a,\epsilon))$, and dynamic pressure $\bar{q}=\tfrac{1}{2}\rho(h)V_a^2$ at International Standard Atmosphere (ISA) density $\rho(h)$~\cite{iso2533}. Collecting the rigid-body state as $\mathbf{x}=(\mathbf{p},\mathbf{v},R,\boldsymbol{\omega})\in\mathcal{X}$, the 6-DoF equations of motion on $SE(3)$ follow standard hybrid-UAV flight mechanics~\cite{beard2012small,lee2010geometric}:
+Let $\mathbf{p}\in\mathbb{R}^3$ and $\mathbf{v}\in\mathbb{R}^3$ denote inertial position and velocity (with body-frame velocity $\mathbf{v}_b=R^\top\mathbf{v}$), $R\in\mathrm{SO}(3)$ the body-to-inertial rotation matrix (parameterized by unit quaternion $\mathbf{q}\in\mathbb{S}^3$), and $\boldsymbol{\omega}=[p,q,r]^\top\in\mathbb{R}^3$ the body angular rate. Under ambient wind $\mathbf{w}(t,h)\in\mathbb{R}^3$, the air-relative body velocity is $\mathbf{v}_a = R^\top(\mathbf{v}-\mathbf{w})$ with true airspeed $V_a=\|\mathbf{v}_a\|_2$, angle of attack $\alpha = \operatorname{atan2}(-v_{a,z}, v_{a,x})$, sideslip $\beta = \arcsin(v_{a,y}/\max(V_a,\epsilon))$ ($\epsilon>0$), and dynamic pressure $\bar{q}=\tfrac{1}{2}\rho(h)V_a^2$ at International Standard Atmosphere (ISA) density $\rho(h)$~\cite{iso2533}. Collecting the rigid-body state as $\mathbf{x}=(\mathbf{p},\mathbf{v},R,\boldsymbol{\omega})\in\mathcal{X}$, the 6-DoF equations of motion on $\mathrm{SE}(3)$ follow standard hybrid-UAV flight mechanics~\cite{beard2012small,lee2010geometric}:
 \begin{align}
 \dot{\mathbf{p}} &= \mathbf{v}, \label{eq:pos_dyn}\\
-m\dot{\mathbf{v}} &= -mg\mathbf{e}_3 + R\big(T_q\mathbf{e}_3 + T_p\mathbf{e}_1 + \mathbf{f}_a(\mathbf{v}_a,\boldsymbol{\delta},\mathbf{u}_p) \nonumber\\
+m\dot{\mathbf{v}} &= -mg\mathbf{e}_3 + R\big(T_q\mathbf{e}_3 + T_p\mathbf{e}_1 + \mathbf{f}_a(\mathbf{v}_a,\boldsymbol{\delta},T_p) \nonumber\\
 &\quad + \mathbf{f}_r(\mathbf{v}_a)\big) + \mathbf{d}_f, \label{eq:vel_dyn}\\
 \dot{R} &= R[\boldsymbol{\omega}]_\times, \label{eq:rot_dyn}\\
 J\dot{\boldsymbol{\omega}} &= -\boldsymbol{\omega}\times(J\boldsymbol{\omega}) + \boldsymbol{\tau}_r(\mathbf{u}_r,T_q) + \boldsymbol{\tau}_a(\mathbf{v}_a,\boldsymbol{\delta}) \nonumber\\
 &\quad + \boldsymbol{\tau}_g + \boldsymbol{\tau}_{\mathrm{cg}} + \mathbf{d}_\tau, \label{eq:ang_dyn}
 \end{align}
-where $m$ is mass, $J$ is the inertia tensor, $\mathbf{e}_1=[1,0,0]^\top$, $\mathbf{e}_3=[0,0,1]^\top$, and $[\cdot]_\times$ maps $\mathbb{R}^3\to\mathfrak{so}(3)$.
+where $m$ is mass, $J$ is the inertia tensor, $\mathbf{u}_r=[u_0,u_1,u_2]^\top$ are differential rotor commands, $\mathbf{e}_1=[1,0,0]^\top$, $\mathbf{e}_3=[0,0,1]^\top$, and $[\cdot]_\times$ maps $\mathbb{R}^3\to\mathfrak{so}(3)$.
 
 The aerodynamic wrench $(\mathbf{f}_a,\boldsymbol{\tau}_a)$ maps wing/tail lift and drag from $\mathcal{F}_W$ to $\mathcal{F}_B$ via finite-wing polar and slipstream models~\cite{beard2012small,leishman2006principles}:
 \begin{equation}
@@ -159,24 +154,24 @@ T_q &= T_{q,\max}\tilde{u}_3^2\,\eta_{\mathrm{adv}}(J_q)\,\eta_{\mathrm{ge}}(h)\
 T_p &= T_{p,\max}\tilde{u}_7^2\,\eta_{\mathrm{adv}}(J_p)\frac{\rho(h)}{\rho_0},
 \label{eq:prop_thrust}
 \end{align}
-with affinely scaled $\tilde{u}_3,\tilde{u}_7\in[0,1]$. Control surfaces are subject to rate limits $|\dot{\delta}_i|\le\dot{\delta}_{\max}$, deadband, backlash, asymmetry, and transport delay.
+with affinely scaled $\tilde{u}_3,\tilde{u}_7\in[0,1]$, advance ratios $J_q,J_p$, and sea-level density $\rho_0$. Control surfaces are subject to rate limits $|\dot{\delta}_i|\le\dot{\delta}_{\max}$, deadband, backlash, asymmetry, and transport delay.
 
-For generalized body wrench $\mathbf{w}_u = [\mathbf{f}_u^\top,\;\boldsymbol{\tau}_u^\top]^\top = \mathbf{g}(\mathbf{x},\bar{q},\mathbf{u})\in\mathbb{R}^6$, the local effectiveness Jacobian exhibits explicit $\bar{q}$-dependence~\cite{johansen2013control,lu2023maneuverability}:
+For generalized body wrench $\mathbf{w}_u = [\mathbf{f}_u^\top,\;\boldsymbol{\tau}_u^\top]^\top = \mathbf{g}(\mathbf{x},\bar{q},\mathbf{u})\in\mathbb{R}^6$, the local effectiveness Jacobian over the seven active channels $\mathbf{u}_{\mathrm{act}}=[u_0,\dots,u_5,u_7]^\top$ exhibits explicit $\bar{q}$-dependence~\cite{johansen2013control,lu2023maneuverability}:
 \begin{equation}
-B(\bar{q}) = \frac{\partial\mathbf{w}_u}{\partial\mathbf{u}} =
+B(\bar{q}) = \frac{\partial\mathbf{w}_u}{\partial\mathbf{u}_{\mathrm{act}}} =
 \begin{bmatrix}
 B_{f,\mathrm{rot}} & \mathbf{0} & B_{f,\mathrm{push}} \\
 B_{\tau,\mathrm{rot}} & \bar{q}\,B_{\tau,\mathrm{aero}} & \mathbf{0}
-\end{bmatrix}.
+\end{bmatrix}\in\mathbb{R}^{6\times 7}.
 \label{eq:effectiveness}
 \end{equation}
-The attainable wrench set $\mathcal{W}(\bar{q}) = \{\mathbf{g}(\mathbf{x},\bar{q},\mathbf{u}) : \mathbf{u}\in\mathcal{U}\}$ evolves continuously with $\bar{q}$; with $\operatorname{rank}(B(\bar{q}))=6$ and seven active channels for $\bar{q}>0$, the airframe is overactuated throughout transition and cruise~\cite{lu2024controllability}. If a rotor-dominant controller holds $\delta_a=\delta_e=0$ and pitches nose-down by $\theta>0$ for forward acceleration $a_x$, projecting~\eqref{eq:vel_dyn} along the flight path gives
+The attainable wrench set $\mathcal{W}(\bar{q}) = \{\mathbf{g}(\mathbf{x},\bar{q},\mathbf{u}) : \mathbf{u}\in\mathcal{U}\}$ evolves continuously with $\bar{q}$; with $\operatorname{rank}(B(\bar{q}))=5$ (rank 2 in body forces along $x_B,z_B$ and full rank 3 across five moment channels) for $\bar{q}>0$, roll/pitch moment allocation is overactuated throughout transition and cruise~\cite{lu2024controllability}. If a rotor-dominant controller holds $\delta_a=\delta_e=0$ and pitches nose-down by $\theta>0$ for forward acceleration $a_x$, projecting~\eqref{eq:vel_dyn} along the flight path gives
 \begin{align}
 T_q\cos\theta &\approx mg - L_w(\bar{q},\alpha), \nonumber\\
 T_q\sin\theta + T_p &\approx ma_x + D_a(\bar{q},\alpha) + d_r V_a.
 \label{eq:drag_brake}
 \end{align}
-Steep tilt ($\theta\gg 0$) pushes $\alpha = \theta_{\mathrm{wing}} - \gamma_{\mathrm{fp}}$ deeply negative or post-stall, yielding $L_w<0$ (downforce) and high drag $D_a$, so lift rotors must fight $mg+|L_w|$ while forward thrust opposes $D_a$—a self-reinforcing drag brake.
+Steep nose-down tilt ($\theta\gg 0$) pushes $\alpha = -\theta - \gamma_{\mathrm{fp}}$ ($\gamma_{\mathrm{fp}}$: climb angle) deeply negative or post-stall, yielding $L_w<0$ (downforce) and high drag $D_a$, so lift rotors fight $mg+|L_w|$ while forward thrust opposes $D_a$—a self-reinforcing drag brake.
 
 \subsection{Optimal Control Formulation}
 \label{sec:ocp}
@@ -195,7 +190,7 @@ Let $\boldsymbol{\xi}\in\Xi$ collect uncertain airframe, aerodynamic, sensor, an
 & \|\mathbf{p}(t_k)-\mathbf{p}_{\mathrm{wp},k}\|_2\le r_{\mathrm{cap}}, \nonumber\\[-2pt]
 & \qquad 0<t_1<\dots<t_{N_{\mathrm{wp}}}\le T_{\max}, \label{eq:ocp_wp}
 \end{align}
-where $\ell_{\mathrm{wp}}$ rewards waypoint progress, $\Phi_f$ penalizes ground or boundary violations, and $c_q,c_p,c_{\Delta}\ge 0$ trade time, power, and smoothness.
+where $\ell_{\mathrm{wp}}$ penalizes waypoint distance and time, $\Phi_f$ penalizes ground or boundary violations, and $c_q,c_p,c_{\Delta}\ge 0$ trade time, power, and smoothness.
 
 \subsection{Discrete-Time Policy Interface}
 \label{sec:pomdp}
@@ -237,7 +232,7 @@ To prevent the hover rotors from opposing wing lift in forward flight, M1 estima
 \hat{L}_w = \operatorname{clip}\!\Big(\kappa_L\,\hat{\bar{q}}\,S_w\,C_{L,\alpha}(\hat{\alpha}-\alpha_0),\; 0,\; \lambda_L mg\Big),
 \label{eq:lift_est}
 \end{equation}
-where $\kappa_L\in(0,1)$ preserves gust margin and $\lambda_L<1$ guarantees positive rotor collective for differential torque authority. Subtracting $\hat{L}_w$ (modulated by an uprightness factor $\mu_{\mathrm{up}}$) yields the net propulsion force demand $\mathbf{F}_{\mathrm{prop}} = m(g\mathbf{e}_3+\mathbf{a}_{\mathrm{cmd}}) - \mu_{\mathrm{up}}\hat{L}_w\hat{\mathbf{b}}_3$. The forward pusher throttle absorbs forward speed deficit together with the $\sigma(\hat{\bar{q}})$-weighted longitudinal force demand:
+where $\kappa_L\in(0,1)$ preserves gust margin and $\lambda_L<1$ guarantees positive rotor collective for differential torque authority. Writing $\hat{R}=[\hat{\mathbf{b}}_1,\hat{\mathbf{b}}_2,\hat{\mathbf{b}}_3]$ and $(\cdot)_+=\max(\cdot,0)$, subtracting $\hat{L}_w$ (modulated by an uprightness factor $\mu_{\mathrm{up}}$) yields the net propulsion force demand $\mathbf{F}_{\mathrm{prop}} = m(g\mathbf{e}_3+\mathbf{a}_{\mathrm{cmd}}) - \mu_{\mathrm{up}}\hat{L}_w\hat{\mathbf{b}}_3$. The forward pusher throttle absorbs forward speed deficit together with the $\sigma(\hat{\bar{q}})$-weighted longitudinal force demand:
 \begin{align}
 \tilde{u}_{7,\mathrm{alloc}} &= \operatorname{clip}\!\Bigg(\tilde{u}_{7,\mathrm{trim}} + k_p(\mathbf{v}_d\!\cdot\!\hat{\mathbf{b}}_1 - \hat{v}_{b,x})_+ \nonumber\\[-2pt]
 &\quad + c_f\sqrt{\frac{\sigma(\hat{\bar{q}})(\mathbf{F}_{\mathrm{prop}}\!\cdot\!\hat{\mathbf{b}}_1)_+}{T_{p,\max}}},\;0,\;\tilde{u}_{7,\max}\Bigg).
@@ -245,19 +240,19 @@ where $\kappa_L\in(0,1)$ preserves gust margin and $\lambda_L<1$ guarantees posi
 \end{align}
 Subtracting the pusher's forward contribution from $\mathbf{F}_{\mathrm{prop}}$ leaves the residual quadrotor force vector $\mathbf{F}_q$ (with positive vertical floor $F_{q,z}\ge 0.25\,mg$), which determines the collective throttle $\tilde{u}_{3,\mathrm{alloc}} = \sqrt{\operatorname{clip}(\mathbf{F}_q\!\cdot\!\hat{\mathbf{b}}_3, F_{\min}, T_{q,\max})/T_{q,\max}}$ and the desired thrust axis $\mathbf{b}_{3,d}=\mathbf{F}_q/\|\mathbf{F}_q\|_2$.
 
-Constructing the desired attitude $R_d=[\mathbf{b}_{1,d},\,\mathbf{b}_{3,d}\times\mathbf{b}_{1,d},\,\mathbf{b}_{3,d}]$ from $\mathbf{b}_{3,d}$ and waypoint azimuth defines the geometric orientation error $\mathbf{e}_R=\tfrac{1}{2}(R_d^\top\hat{R}-\hat{R}^\top R_d)^\vee$. Augmenting Lee's geometric torque law~\cite{lee2010geometric} with a low-pass filtered incremental angular-acceleration loop~\cite{smeur2020incremental} gives the virtual moment demand
+Constructing the desired attitude $R_d=[\mathbf{b}_{1,d},\,\mathbf{b}_{3,d}\times\mathbf{b}_{1,d},\,\mathbf{b}_{3,d}]\in\mathrm{SO}(3)$ ($\mathbf{b}_{1,d}\perp\mathbf{b}_{3,d}$ from waypoint azimuth) defines the geometric orientation error $\mathbf{e}_R=\tfrac{1}{2}(R_d^\top\hat{R}-\hat{R}^\top R_d)^\vee$. Augmenting Lee's geometric torque law~\cite{lee2010geometric} with a low-pass filtered incremental angular-acceleration loop~\cite{smeur2020incremental} gives the virtual moment demand
 \begin{equation}
 \boldsymbol{\tau}_{\mathrm{des}} = -K_R\mathbf{e}_R - K_\omega\hat{\boldsymbol{\omega}} + \hat{\boldsymbol{\omega}}\times(J\hat{\boldsymbol{\omega}}) + K_{\mathrm{inc}}J(\dot{\boldsymbol{\omega}}_{\mathrm{ref}} - \hat{\dot{\boldsymbol{\omega}}}_f),
 \label{eq:tau_des}
 \end{equation}
 where $\hat{\dot{\boldsymbol{\omega}}}_f$ is filtered with time constant $\tau_f$ to reject 40~Hz gyro noise while attenuating unmodeled pitching and rolling moments.
 
-Finally, M1 distributes the roll and pitch virtual moments across rotor differential channels and aerodynamic surfaces ($\delta_a,\delta_e$) by solving the regularized weighted quadratic program~\cite{johansen2013control,pfeifle2023minimum}
+Finally, M1 distributes the roll and pitch virtual moments across rotor differential channels and aerodynamic surfaces $\mathbf{u}_m=[u_{r,x},u_{r,y},u_{r,z},\delta_a,\delta_e]^\top\in\mathbb{R}^5$ by solving the regularized weighted quadratic program~\cite{johansen2013control,pfeifle2023minimum}
 \begin{equation}
 \mathbf{u}_m^* = \arg\min_{\mathbf{u}_m}\; \frac{1}{2}\mathbf{u}_m^\top W(\hat{\bar{q}})\mathbf{u}_m + \frac{\lambda_{\mathrm{qp}}}{2}\big\|B_m(\hat{\bar{q}})\mathbf{u}_m - \boldsymbol{\tau}_{\mathrm{des}}\big\|_2^2,
 \label{eq:qp_alloc}
 \end{equation}
-where $B_m(\hat{\bar{q}})=[B_{\mathrm{rot}},\;\hat{\bar{q}}B_{a,0}]$, $w_r(\sigma)=w_{r,0}+c_r\sigma$, and $w_a(\sigma)=w_{a,\min}+(w_{a,0}-w_{a,\min})(1-\sigma)$. Its exact closed-form solution
+where $B_m(\hat{\bar{q}})=[B_{\mathrm{rot}},\;\hat{\bar{q}}B_{a,0}]\in\mathbb{R}^{3\times 5}$, $W(\hat{\bar{q}})=\operatorname{diag}(w_r(\sigma)I_3,\;w_a(\sigma)I_2)$, $w_r(\sigma)=w_{r,0}+c_r\sigma$, and $w_a(\sigma)=w_{a,\min}+(w_{a,0}-w_{a,\min})(1-\sigma)$. Its exact closed-form solution
 \begin{align}
 \mathbf{u}_m^* &= W(\hat{\bar{q}})^{-1}B_m(\hat{\bar{q}})^\top \nonumber\\
 &\quad \times\Big(B_m(\hat{\bar{q}})W(\hat{\bar{q}})^{-1}B_m(\hat{\bar{q}})^\top + \lambda_{\mathrm{qp}}^{-1}I_3\Big)^{-1}\boldsymbol{\tau}_{\mathrm{des}}
@@ -274,11 +269,11 @@ Under ambient wind, $\hat{\bar{q}}$ from ground-relative $\hat{\mathbf{v}}_b$ de
 &\bar{\mathbf{v}}_{b,t-3:t},\;\mathbf{u}_{\mathrm{alloc},t},\;\sigma(\hat{\bar{q}}_t)\big] \in \mathbb{R}^{21},
 \label{eq:history}
 \end{align}
-passing $\tilde{\mathbf{o}}_t=[\mathbf{o}_t,\mathbf{h}_t]\in\mathbb{R}^{68}$ to a $2\times 128$ $\tanh$ actor--critic network with Beta action $\mathbf{r}_{\theta,t}\in[-1,1]^8$ trained via Proximal Policy Optimization (PPO). The increments $(\Delta\tilde{\boldsymbol{\omega}}_t,\Delta\tilde{\mathbf{v}}_{b,t})$ and allocator intent $\mathbf{u}_{\mathrm{alloc},t}$ directly expose wind-induced acceleration residuals and transport lag.
+passing $\tilde{\mathbf{o}}_t=[\mathbf{o}_t,\mathbf{h}_t]\in\mathbb{R}^{68}$ to a $2\times 128$ $\tanh$ actor--critic network with Beta action $\mathbf{r}_{\theta,t}\in[-1,1]^8$ trained via Proximal Policy Optimization (PPO). The one-step increments $(\Delta\tilde{\boldsymbol{\omega}}_t,\Delta\tilde{\mathbf{v}}_{b,t})$, 4-step window means $(\bar{\boldsymbol{\omega}}_{t-3:t},\bar{\mathbf{v}}_{b,t-3:t})$, and allocator intent $\mathbf{u}_{\mathrm{alloc},t}$ directly expose wind-induced acceleration residuals and transport lag.
 
 Rather than adding $\mathbf{r}_{\theta,t}$ uniformly~\cite{johannink2019residual}, AeroAlloc-RL applies the diagonal physical authority gate
 \begin{equation}
-G(\hat{\bar{q}}) = \operatorname{diag}\!\Big(\alpha_\omega(1\!-\!\eta_\omega\sigma)I_3,\;\alpha_q(1\!-\!\eta_q\sigma),\;\alpha_a\sigma I_2,\;0,\;\alpha_p\Big),
+G(\hat{\bar{q}}) = \operatorname{diag}\!\Big(\alpha_\omega(1\!-\!\eta_\omega\sigma)I_3,\;\alpha_q,\;\alpha_a\sigma I_2,\;0,\;\alpha_p\Big),
 \label{eq:gate}
 \end{equation}
 yielding the applied command
@@ -286,7 +281,7 @@ yielding the applied command
 \mathbf{u}_t = \operatorname{clip}\!\Big(\mathbf{u}_{\mathrm{alloc},t} + G(\hat{\bar{q}}_t)\,\mathbf{r}_{\theta,t},\;-1,\;1\Big).
 \label{eq:composite}
 \end{equation}
-Near hover ($\sigma\to 0$), surface residual authority vanishes ($\alpha_a\sigma\to 0$), preventing low-speed servo chatter while masking $u_6\equiv 0$. As $\sigma\to 1$, aerodynamic residuals open smoothly to counter unmodeled moments and gusts while rotor rate $(1-\eta_\omega\sigma)$ and collective $(1-\eta_q\sigma)$ residuals taper, preserving wing-lift offloading and preventing rotor--surface fighting (Algorithm~\ref{alg:aeroalloc}).
+Near hover ($\sigma\to 0$), surface residual authority vanishes ($\alpha_a\sigma\to 0$), preventing low-speed servo chatter while masking $u_6\equiv 0$. As $\sigma\to 1$, aerodynamic residuals open smoothly to counter unmodeled moments and gusts while rotor-rate residuals taper via $(1-\eta_\omega\sigma)$, preserving wing-lift offloading and preventing rotor--surface fighting (Algorithm~\ref{alg:aeroalloc}).
 
 \begin{algorithm}[t]
 \caption{AeroAlloc-RL 40~Hz Online Execution Loop}
@@ -310,7 +305,7 @@ Near hover ($\sigma\to 0$), surface residual authority vanishes ($\alpha_a\sigma
 
 \begin{assumption}
 \label{ass:bounded}
-External disturbance wrenches are uniformly bounded, $\|\mathbf{d}_f(t)\|_2\le\bar{d}_f$, $\|\mathbf{d}_\tau(t)\|_2\le\bar{d}_\tau$, and the vehicle operates within the attainable wrench set $B_m(\bar{q})\mathcal{U}$ with initial attitude error satisfying $\Psi(R(0),R_d(0)) = \tfrac{1}{2}\operatorname{tr}(I-R_d(0)^\top R(0)) < 2$.
+External disturbance wrenches are uniformly bounded, $\|\mathbf{d}_f(t)\|_2\le\bar{d}_f$, $\|\mathbf{d}_\tau(t)\|_2\le\bar{d}_\tau$, and the commanded moment lies within the attainable moment set $B_m(\bar{q})\mathcal{U}_m$ ($\mathcal{U}_m=[-1,1]^5$) with initial attitude error satisfying $\Psi(R(0),R_d(0)) = \tfrac{1}{2}\operatorname{tr}(I-R_d(0)^\top R(0)) < 2$.
 \end{assumption}
 
 \begin{proposition}[Continuous Feasibility]
@@ -323,7 +318,7 @@ Because $W(\hat{\bar{q}})\succ 0$ is diagonal with strictly positive entries for
 
 \begin{proposition}[Monotonic Authority Transfer]
 \label{prop:mono}
-For any nonzero roll or pitch virtual moment $\tau_{\mathrm{des},i}\neq 0$ ($i\in\{x,y\}$) before surface saturation, the ratio of aerodynamic-to-rotor allocated commands in~\eqref{eq:qp_closed} satisfies
+For $c_r>0$, $w_{a,0}>w_{a,\min}>0$, positive axis effectiveness $b_{r,i},b_{a,i}>0$, and any nonzero roll or pitch virtual moment $\tau_{\mathrm{des},i}\neq 0$ ($i\in\{x,y\}$) before surface saturation, the ratio of aerodynamic-to-rotor allocated commands in~\eqref{eq:qp_closed} satisfies
 \begin{equation}
 \rho_i(\hat{\bar{q}}) \triangleq \left|\frac{u_{a,i}^*(\hat{\bar{q}})}{u_{r,i}^*(\hat{\bar{q}})}\right| = \frac{\hat{\bar{q}}\,b_{a,i}}{b_{r,i}}\,\frac{w_r(\sigma(\hat{\bar{q}}))}{w_a(\sigma(\hat{\bar{q}}))},\; \frac{\mathrm{d}\rho_i}{\mathrm{d}\hat{\bar{q}}} > 0\;\forall\hat{\bar{q}}>0.
 \label{eq:mono_ratio}
@@ -333,9 +328,9 @@ For any nonzero roll or pitch virtual moment $\tau_{\mathrm{des},i}\neq 0$ ($i\i
 From~\eqref{eq:qp_closed}, for decoupled roll/pitch axes $u_{a,i}^*/u_{r,i}^* = (\hat{\bar{q}}b_{a,i}/w_a)/(b_{r,i}/w_r)$. Because $\mathrm{d}\sigma/\mathrm{d}\hat{\bar{q}} = \nu\bar{q}_0^\nu\hat{\bar{q}}^{\nu-1}/(\hat{\bar{q}}^\nu+\bar{q}_0^\nu)^2 > 0$, $w_r(\sigma)$ is strictly increasing and $w_a(\sigma)>0$ is strictly decreasing in $\hat{\bar{q}}$. The product of three strictly positive, increasing functions of $\hat{\bar{q}}$ is strictly increasing, ensuring monotonic rotor-moment offloading as airspeed grows.
 \end{IEEEproof}
 
-\begin{proposition}[Practical Stability on $SO(3)$]
+\begin{proposition}[Practical Stability on $\mathrm{SO}(3)$]
 \label{prop:iss}
-Under Assumption~\ref{ass:bounded} and bounded authority-gated residual torque $\|\Delta\boldsymbol{\tau}_r(t)\|_2 \le \|B_m(\bar{q})G(\hat{\bar{q}})\|_2 \le \bar{\Delta}$, let the attitude Lyapunov candidate be $V_R = \tfrac{1}{2}\mathbf{e}_\omega^\top J\mathbf{e}_\omega + k_R\Psi(R,R_d) + c_1\mathbf{e}_R^\top\mathbf{e}_\omega$ with $k_R,k_\omega>0$ and $0 < c_1 < \min\!\big(\sqrt{k_R\lambda_{\min}(J)},\; 4k_R k_\omega / (k_\omega^2 + 4k_R\lambda_{\max}(J))\big)$~\cite{lee2010geometric}. Then the closed-loop attitude tracking error $\mathbf{z}=[\|\mathbf{e}_R\|_2,\|\mathbf{e}_\omega\|_2]^\top$ is uniformly ultimately bounded (UUB) with ultimate bound proportional to $\bar{d}_\tau + \bar{\Delta}$. Moreover, at hover ($\hat{\bar{q}}=0$), $\alpha_a\sigma(0)=0$, so aerodynamic residual channels introduce zero destabilizing perturbation to hover stability margins.
+Under Assumption~\ref{ass:bounded}, gains $K_R=k_R I_3$, $K_\omega=k_\omega I_3$ ($k_R,k_\omega>0$), and bounded gated residual torque $\|\Delta\boldsymbol{\tau}_r(t)\|_2 \le \sqrt{5}\,\|B_m(\bar{q})G_m(\hat{\bar{q}})\|_2 \le \bar{\Delta}$ (with $G_m=\operatorname{diag}(\alpha_\omega(1-\eta_\omega\sigma)I_3,\alpha_a\sigma I_2)$ and $\|\mathbf{r}_{m,t}\|_\infty\le 1$), let $V_R = \tfrac{1}{2}\mathbf{e}_\omega^\top J\mathbf{e}_\omega + k_R\Psi(R,R_d) + c_1\mathbf{e}_R^\top\mathbf{e}_\omega$ with $0 < c_1 < \min\!\big(\sqrt{k_R\lambda_{\min}(J)},\; 4k_R k_\omega\lambda_{\min}(J)^2 / (k_\omega^2\lambda_{\max}(J) + 4k_R\lambda_{\min}(J)^2)\big)$~\cite{lee2010geometric}. Then $\mathbf{z}=[\|\mathbf{e}_R\|_2,\|\mathbf{e}_\omega\|_2]^\top$ is uniformly ultimately bounded (UUB) with ultimate bound proportional to $\bar{d}_\tau + \bar{\Delta}$. Moreover, at hover ($\hat{\bar{q}}=0$), $\alpha_a\sigma(0)=0$, so surface residuals introduce zero perturbation to hover margins.
 \end{proposition}
 \begin{IEEEproof}
 By the choice of $c_1$, $V_R$ is positive definite and decrescent on $\Psi<2$, satisfying $\lambda_{\min}(P_1)\|\mathbf{z}\|_2^2 \le V_R \le \lambda_{\max}(P_2)\|\mathbf{z}\|_2^2$. Differentiating $V_R$ along~\eqref{eq:rot_dyn}--\eqref{eq:ang_dyn} with the allocator moment law~\eqref{eq:tau_des}--\eqref{eq:qp_closed} and bounded residual $\Delta\boldsymbol{\tau}_r$ yields
@@ -347,7 +342,7 @@ where $Q_R = \begin{bmatrix} c_1 k_R/\lambda_{\max}(J) & -\tfrac{1}{2}c_1 k_\ome
 \end{IEEEproof}
 
 \begin{remark}[Constant-Time Onboard Complexity]
-Each 40~Hz step executes one closed-form $3\times 3$ allocation solve in~\eqref{eq:qp_closed} plus one $68\to 128\to 128\to 16$ MLP pass ($\approx 2.6\times 10^4$ multiply--accumulate operations), giving $\mathcal{O}(1)$ deterministic runtime well below the 25~ms control period.
+Each 40~Hz step executes one closed-form $3\times 3$ allocation solve in~\eqref{eq:qp_closed} plus one $68\to 128\to 128\to 16$ MLP pass ($\approx 2.7\times 10^4$ multiply--accumulate operations), giving $\mathcal{O}(1)$ deterministic runtime well below the 25~ms control period.
 \end{remark}
 
 \begin{remark}[Wind-Induced Airspeed Mismatch]
@@ -366,40 +361,40 @@ Evaluations run at L2 rigid-body fidelity on the quadplane-VTOL waypoint benchma
 
 \input{tables/table1_main_comparison}
 
-Weak cascade controllers (\texttt{hybrid\_cascade} and \texttt{l1\_wing}, $>57\%$ timeouts) are omitted from primary tables. AeroAlloc-RL is benchmarked against five strong baselines under matched budgets (500 PPO updates $\times$ 1024 envs $\times$ 64 steps = 32.77M transitions): a tuned geometric tracker with pusher (\textbf{SE(3)+Pusher}~\cite{lee2010geometric}), standalone dynamic-pressure QP+INDI from Section~\ref{sec:m1} (\textbf{DP-Alloc+INDI (M1)}), a $2\times 128$ $\tanh$ Beta policy from scratch (\textbf{PPO-Scratch}), behavior cloning from SE(3)+Pusher plus PPO (\textbf{BC+PPO}), and unstructured additive residual PPO atop SE(3)+Pusher (\textbf{Residual-PPO}~\cite{johannink2019residual}). Learning methods train over five seeds $\{7,13,21,42,101\}$ and evaluate deterministically on held-out seeds $\{2000\text{--}2003\}$ (1,280 episodes per method).
+Weak cascade controllers (\texttt{hybrid\_cascade} and \texttt{l1\_wing}, $>57\%$ timeouts) are omitted from primary tables. AeroAlloc-RL is benchmarked against five strong baselines under matched budgets (500 PPO updates $\times$ 1024 envs $\times$ 64 steps = 32.77M transitions): a tuned geometric tracker with pusher (\textbf{SE(3)+Pusher}~\cite{lee2010geometric}), standalone dynamic-pressure QP+INDI from Section~\ref{sec:m1} (\textbf{DP-Alloc+INDI (M1)}), a $2\times 128$ $\tanh$ Beta policy from scratch (\textbf{PPO-Scratch}), behavior cloning from SE(3)+Pusher plus PPO (\textbf{BC+PPO}), and unstructured additive residual PPO atop SE(3)+Pusher (\textbf{Residual-PPO}~\cite{johannink2019residual}). Learning methods train over five seeds $\{7,13,21,42,101\}$ and evaluate deterministically on held-out seeds $\{2000\text{--}2003\}$ (1,280 episodes per method). Metrics are success rate (SR), timeout/crash rates, hover effort $\overline{\tilde{u}_3^2}$, power index $P_{\mathrm{idx}}\triangleq\overline{\tilde{u}_3^3}+\overline{\tilde{u}_7^3}$, roughness $\|\Delta\mathbf{u}\|_2=\overline{\|\mathbf{u}_t-\mathbf{u}_{t-1}\|_2}$, and peak $|\phi|$.
 
 \subsection{Comparative Performance}
 \label{sec:main_results}
 \begin{figure*}[tb]
 \centering
 \includegraphics[width=\textwidth]{fig3_ablation_convergence.pdf}
-\caption{Accuracy--energy tradeoff and mechanistic ablation under realistic aerodynamics, Dryden 0.3 turbulence, and 18-parameter DR (E2--E3). (a) Held-out success rate versus mean vertical-rotor effort $\overline{u_3^2}$. (b) Raincloud distribution of $u_3^2$ isolating authority gating, causal history, and M1 across five seeds.}
+\caption{Accuracy--power Pareto frontier and mechanistic ablation under realistic aerodynamics, Dryden 0.3 turbulence, and 18-parameter DR (five seeds). (a) Held-out mission success rate versus propulsion power index $P_{\mathrm{idx}}$ (error bars denote $\pm 1$ SD). (b) Controlled ablation comparing vertical-rotor hover effort $\overline{\tilde{u}_3^2}$ and per-step action roughness $\|\Delta\mathbf{u}\|_2$.}
 \label{fig:ablation}
 \end{figure*}
 
-Table~\ref{tab:main_comparison} compares held-out performance under calm nominal conditions (E1) and realistic turbulence plus 18-parameter DR (E2). On E1, SE(3)+Pusher attains 98.4\% success at $\overline{u_3^2}=0.633$, whereas DP-Alloc+INDI (M1) reaches 98.8\% with 0.0\% timeouts and cuts vertical-rotor effort by 10.0\% ($\overline{u_3^2}=0.570$) via wing-lift and surface-moment offloading.
+Table~\ref{tab:main_comparison} summarizes five-seed held-out performance under calm legacy conditions and realistic aerodynamics with Dryden 0.3 turbulence and 18-parameter DR (Realistic+DR). Under calm conditions, DP-Alloc+INDI improves completion over SE(3)+Pusher from 96.9\% to 98.8\% with 0.0\% timeouts while cutting vertical-rotor effort by 11.3\% ($\overline{\tilde{u}_3^2}=0.567$ vs.\ $0.639$) and total power by 8.3\% ($P_{\mathrm{idx}}=0.541$ vs.\ $0.590$). AeroAlloc-RL attains 99.7\% completion at $P_{\mathrm{idx}}=0.707$, reducing propulsion power by 25.5\% relative to Residual-PPO ($0.949$), 39.6\% relative to PPO-Scratch ($1.170$), and 48.9\% relative to BC+PPO ($1.384$).
 
-Under E2, SE(3)+Pusher drops 10.9 percentage points to 87.5\% success as timeouts rise 14-fold (0.8\% to 10.9\%), airspeed falls 18.2\%, and rotor/pusher efforts increase—confirming the drag-brake mechanism of Section~\ref{sec:effectiveness}. DP-Alloc+INDI (M1) recovers +5.1 percentage points (92.6\% success), cuts timeouts 3.1$\times$ (3.5\%), and lowers $\overline{u_3^2}$ by 7.0\% (0.633), but suffers 3.9\% crashes when unmeasured gusts and actuator lag corrupt $B_m(\hat{\bar{q}})$. Augmenting M1 with the causal-history authority-gated residual policy (AeroAlloc-RL) addresses both failure modes simultaneously (Table~\ref{tab:main_comparison}, Fig.~\ref{fig:ablation}(a)).
+Under Realistic+DR, SE(3)+Pusher drops to 87.1\% success as timeouts reach 9.8\%, confirming the wing drag-brake mechanism of Section~\ref{sec:effectiveness}. DP-Alloc+INDI lifts completion to 89.5\%, halves timeouts to 4.3\%, and cuts $\overline{\tilde{u}_3^2}$ by 7.6\% ($0.631$ vs.\ $0.683$), but incurs 6.3\% crashes when unmeasured gusts and actuator lag corrupt $B_m(\hat{\bar{q}})$. Unconstrained RL baselines (PPO-Scratch, BC+PPO, Residual-PPO) recover 99.8--99.9\% success only by commanding aggressive attitude flips (peak $|\phi|=167.4^\circ$--$169.2^\circ$) and heavy thrust expenditure ($P_{\mathrm{idx}}=1.184$--$1.539$). In contrast, AeroAlloc-RL sits at the Pareto knee in Fig.~\ref{fig:ablation}(a): it achieves $99.2\pm 0.6\%$ completion with 0.0\% timeouts while reducing propulsion power $P_{\mathrm{idx}}$ to $0.958\pm 0.024$---a statistically significant reduction of 19.1\% vs.\ Residual-PPO ($p=3.2\times 10^{-7}$), 30.5\% vs.\ PPO-Scratch ($p=4.8\times 10^{-8}$), and 37.8\% vs.\ BC+PPO ($p=2.0\times 10^{-10}$)---alongside the lowest learned hover effort ($\overline{\tilde{u}_3^2}=0.673$, $p<3\times 10^{-4}$ vs.\ Residual-PPO and BC+PPO) and $25.7^\circ$ smaller peak roll excursions ($142.2^\circ$ vs.\ $167.9^\circ$).
 
 \subsection{Ablation Study and Flight Diagnostics}
 \label{sec:ablation}
 \begin{figure*}[tb]
 \centering
 \includegraphics[width=\textwidth]{fig4_trajectory_3d.pdf}
-\caption{Paired closed-loop trajectory comparison under turbulent wind: (a) horizontal X--Y path through four 15~m capture spheres inside the 120~m boundary; (b) altitude $p_z(t)$ relative to the 25~m waypoint floor.}
+\caption{Paired closed-loop flight trajectories under compound OOD storm conditions ($6.3\;\text{m/s}$ wind, Dryden 0.6, $+15\%$ mass, $-15\%$ thrust): (a) horizontal East--North waypoint path; (b) altitude hold $p_z(t)$.}
 \label{fig:traj3d}
 \end{figure*}
 
-Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation}(b) isolate each component by ablating authority gating ($G=\alpha I$), causal history (47-D Markovian observation), and M1 (substituting SE(3)+Pusher) under matched budgets. Removing authority gating induces low-speed surface chatter and high-speed rotor--surface conflict; removing history impairs wind and delay inference; removing M1 reverts toward rotor-dominant tilt flight.
+Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation}(b) isolate each architectural module under matched 32.77M-step budgets. Replacing M1 with SE(3)+Pusher (\texttt{w/o M1}) raises vertical-rotor hover effort by 9.7\% ($\overline{\tilde{u}_3^2}=0.738$ vs.\ $0.673$, $p=4.7\times 10^{-4}$) and halves aerodynamic surface utilization ($0.234$ vs.\ $0.411$) for only $+0.4$~pp SR, confirming that M1's dynamic-pressure offloading drives rotor-energy savings. Removing physical authority gating (\texttt{w/o Gate}) slightly trims $\overline{\tilde{u}_3^2}$ ($0.653$) but increases control roughness $\|\Delta\mathbf{u}\|_2$ by 26.8\% ($0.180$ vs.\ $0.142$) and raises roll excursions ($146.6^\circ$ vs.\ $142.2^\circ$). Removing the 21-D causal history (\texttt{w/o History}) increases cross-seed variance ($\pm 0.8\%$ vs.\ $\pm 0.6\%$) and power ($0.964$ vs.\ $0.958$).
 
-Figs.~\ref{fig:traj3d} and~\ref{fig:state_curves} compare paired trajectories and 40~Hz state--control histories across methods. Fig.~\ref{fig:state_curves} tracks airspeed and $\sigma(\hat{\bar{q}})$, roll/pitch excursions, $\alpha$ relative to the $\pm 14^\circ$ linear envelope, collective $u_3$, pusher $u_7$, and surface commands $(\delta_a,\delta_e)$, verifying lift offloading and drag-brake avoidance across the 3--12~m/s transition band.
+Figs.~\ref{fig:traj3d} and~\ref{fig:state_curves} inspect paired 40~Hz state and control waveforms under the compound OOD storm regime. Compared with SE(3)+Pusher (which leaves aerodynamic surfaces at zero and sustains elevated hover collective) and Residual-PPO (which saturates pusher and hover channels aggressively), AeroAlloc-RL accelerates cleanly past $V_0=8.5\;\text{m/s}$, activates $(\delta_a,\delta_e)$ smoothly across cruise, and maintains lower vertical-rotor collective $\tilde{u}_3$ throughout the maneuver.
 
 \input{tables/table2_ablation_efficiency}
 
 \begin{figure*}[tb]
 \centering
 \includegraphics[width=\textwidth]{fig5_state_control_curves.pdf}
-\caption{Paired 40~Hz state and control histories under turbulent wind. Top: (a) airspeed $V_a$ and $\sigma(\hat{\bar{q}})$ across the 3--12~m/s transition band, (b) roll $\phi$ and pitch $\theta$, (c) angle of attack $\alpha$ vs.\ $\pm 14^\circ$ stall limits. Bottom: (d) lift-rotor collective $u_3$, (e) pusher $u_7$, (f) aileron $\delta_a$, tail $\delta_e$, and gated residual activity.}
+\caption{Paired 40~Hz state and control waveforms under compound OOD storm conditions. Top: (a) forward speed relative to $V_0=8.5\;\text{m/s}$, (b) pitch $\theta$, (c) roll $\phi$. Bottom: (d) lift-rotor collective $\tilde{u}_3$, (e) pusher throttle $\tilde{u}_7$, (f) mean aerodynamic surface deflection $\tfrac{1}{2}(|\delta_a|+|\delta_e|)$.}
 \label{fig:state_curves}
 \end{figure*}
 
@@ -408,35 +403,33 @@ Figs.~\ref{fig:traj3d} and~\ref{fig:state_curves} compare paired trajectories an
 \begin{figure*}[tb]
 \centering
 \includegraphics[width=\textwidth]{fig5_robustness_sweeps.pdf}
-\caption{Zero-shot robustness and OOD generalization (E4--E5): (a) Dryden turbulence sweep, (b) steady wind sweep, and (c) parameter mismatch and compound OOD storm/fault stress tests.}
+\caption{Zero-shot robustness and OOD generalization across five seeds: (a) Dryden turbulence sweep (0.0--1.0), (b) steady wind sweep (0--8~m/s), and (c) propulsion power index $P_{\mathrm{idx}}$ under single-parameter mismatch and compound OOD storm/fault stress tests.}
 \label{fig:robustness}
 \end{figure*}
 
-Fig.~\ref{fig:robustness} and Table~\ref{tab:ood_summary} evaluate zero-shot robustness across Dryden scales (0.0--1.0), steady winds (0--8~m/s), single-parameter mismatches (mass $+20\%$, thrust $-20\%$, 2-step delay), and compound out-of-distribution (OOD) storm/fault regimes. Under 5~m/s wind plus Dryden 0.3 and DR, SE(3)+Pusher drops to 79.7\% success (15.6\% timeout, 4.7\% crash), whereas DP-Alloc+INDI (M1) maintains 85.2\% (+5.5~pp) with 9.9\% lower vertical-rotor effort ($\overline{u_3^2}=0.612$ vs.\ $0.679$).
+Fig.~\ref{fig:robustness} and Table~\ref{tab:ood_summary} evaluate zero-shot transfer across Dryden turbulence (0.0--1.0), steady winds (0--8~m/s), single-parameter mismatches ($+20\%$ mass, $-20\%$ thrust, $1.2\times$ CG, 2-step lag), OOD Storm ($6.3\;\text{m/s}$ wind, Dryden 0.6, $+15\%$ mass, $-15\%$ thrust), and OOD Fault (Dryden 0.4, $1.4\times$ asymmetry, $2.5\times$ deadband, $+25\%$ $C_{D,0}$). As steady wind climbs to 8~m/s, SE(3)+Pusher degrades to 59.8\% completion and DP-Alloc+INDI reaches 65.2\% (+5.4~pp); across Dryden 1.0 and $+20\%$ mass mismatch, DP-Alloc+INDI outperforms SE(3)+Pusher by +9.3~pp (85.9\% vs.\ 76.6\%) and +14.9~pp (80.9\% vs.\ 66.0\%), respectively. AeroAlloc-RL preserves 98.5\% completion at 8~m/s wind, 99.0\% at Dryden 1.0, 98.8\% under OOD Storm, and 99.1\% under OOD Fault---while maintaining the lowest propulsion power of all learned policies across every stress case ($P_{\mathrm{idx}}=0.84$ vs.\ $1.11$--$1.48$ on OOD Storm, a 24.0--43.0\% reduction; $P_{\mathrm{idx}}=0.69$ vs.\ $0.96$--$1.45$ under $-20\%$ thrust loss).
 
 \input{tables/table3_ood_summary}
 
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\columnwidth]{fig6_training_convergence.pdf}
-\caption{Five-seed training convergence under realistic aerodynamics, Dryden 0.3 turbulence, and 18-parameter DR (E2/E6); shaded bands show $\pm 1$ SD.}
+\caption{Five-seed training convergence under realistic aerodynamics, Dryden 0.3 turbulence, and 18-parameter DR; shaded bands show $\pm 1$ SD.}
 \label{fig:convergence}
 \end{figure}
 
 \subsection{Computational Cost and Energy Efficiency}
 \label{sec:efficiency}
-Fig.~\ref{fig:convergence} compares five-seed convergence at 32.77M transitions, while Table~\ref{tab:ablation} reports single-step 40~Hz latency (CPU/GPU p99, batch size 1) and momentum-theory power index $P_{\mathrm{idx}} = \overline{\tilde{u}_3^3} + \overline{\tilde{u}_7^3}$. Unlike iterative nonlinear MPC~\cite{bauersfeld2021mpc} requiring an online NLP solve under known dynamics, AeroAlloc-RL executes one closed-form $3\times 3$ QP solve plus a $2\times 128$ MLP pass, achieving $\mathcal{O}(1)$ runtime well below 25~ms.
+Fig.~\ref{fig:convergence} confirms rapid five-seed convergence: initialized atop M1's analytical manifold, AeroAlloc-RL exceeds 95\% online success within 4M transitions, whereas PPO-Scratch starts from 0\% and requires $>12\text{M}$ transitions. On single-sample (batch size 1) CPU benchmarking (Table~\ref{tab:ablation}), DP-Alloc+INDI runs in 0.503~ms mean (0.560~ms p99) and AeroAlloc-RL runs in 0.758~ms mean (0.846~ms p99)---consuming only 3.4\% of the 25~ms control period at 40~Hz (and 3.71~ms p99 on GPU vs.\ 16.48~ms for Residual-PPO). Unlike iterative nonlinear MPC~\cite{bauersfeld2021mpc} requiring online NLP solves under known dynamics, AeroAlloc-RL guarantees strictly $\mathcal{O}(1)$ execution.
 
 \subsection{Discussion}
 \label{sec:discussion}
-Two insights emerge from this OCP-to-POMDP hierarchy. First, decoupling minimum-power wrench allocation (M1) from disturbance compensation (M2) avoids rediscovering $\bar{q}\propto V_a^2$ mechanics from sparse waypoint rewards. Second, authority gating $G(\hat{\bar{q}})$ constrains learned corrections to the physical attainable wrench set $\mathcal{W}(\bar{q})$, preserving geometric hover margins while using aerodynamic surfaces in cruise without rotor--surface fighting.
-
-Three scope boundaries remain: (i) validation is conducted in high-fidelity rigid-body simulation without aeroelasticity or battery voltage sag; (ii) headwinds or downdrafts exceeding physical thrust-to-weight and stall envelopes require outer-loop replanning; and (iii) complete single-rotor motor loss alters the rank of $B_{\tau,\mathrm{rot}}$ in~\eqref{eq:effectiveness} and requires fault-detection reconfiguration beyond continuous parameter uncertainty.
+Decoupling minimum-power wrench allocation (M1) from disturbance compensation (M2) avoids rediscovering $\bar{q}\propto V_a^2$ mechanics from sparse waypoint rewards, while authority gating $G(\hat{\bar{q}})$ confines residuals to the physical attainable wrench set $\mathcal{W}(\bar{q})$ across hover and cruise. Three scope boundaries remain: (i) validation uses rigid-body simulation without aeroelasticity or battery voltage sag; (ii) winds exceeding physical thrust-to-weight or stall envelopes require outer-loop replanning; and (iii) single-rotor motor loss alters the rank of $B_{\tau,\mathrm{rot}}$ in~\eqref{eq:effectiveness} and requires fault-detection reconfiguration.
 
 % =====================================================================
 \section{Conclusion}
 \label{sec:conclusion}
-This paper formulated full-envelope, mode-switch-free quadplane VTOL flight under turbulent wind and parametric uncertainty as a constrained stochastic OCP and presented AeroAlloc-RL. Coupling a $C^\infty$ dynamic-pressure weighted QP allocator (M1) with an authority-gated, causal-history residual RL policy (M2) unifies minimum-power allocation with online disturbance adaptation. Analysis proved continuous actuator feasibility, bounded-residual practical stability on $SO(3)$, and $\mathcal{O}(1)$ complexity. Numerically, analytical dynamic-pressure allocation alone boosts realistic-regime success by +5.1 to +5.5 percentage points over SE(3)+Pusher while cutting vertical-rotor effort by 7.0--10.0\%, and authority-gated residual adaptation further mitigates unmeasured gusts and actuator mismatch. Future work will address single-rotor fault reconfiguration and hardware-in-the-loop flight tests.
+We formulated full-envelope, mode-switch-free quadplane VTOL flight under wind and parametric uncertainty as a constrained stochastic OCP and developed AeroAlloc-RL, coupling a $C^\infty$ dynamic-pressure QP allocator (M1) with an authority-gated, causal-history residual policy (M2). Analysis established continuous feasibility, monotonic authority handoff, UUB practical stability on $\mathrm{SO}(3)$, and $\mathcal{O}(1)$ complexity. Across five seeds, M1 improves over SE(3)+Pusher by +1.9 to +14.9~pp across nominal, wind, turbulence, mass-mismatch, and fault regimes while cutting hover effort by 7.6--11.3\%, and AeroAlloc-RL sustains 98.5--99.7\% completion with 0.0\% timeouts, 19.1--37.8\% lower propulsion power than strong RL baselines ($p<10^{-6}$), 25.7$^\circ$ smaller peak roll excursions, and 0.85~ms p99 CPU latency. Future work targets single-rotor fault reconfiguration and hardware-in-the-loop flight validation.
 
 \section*{Data and Code Availability}
 Code and evaluation scripts are available at \url{https://github.com/PaoShou-China/aerospacerl-quadplane-vtol}; upstream benchmark environments are at \url{https://github.com/PaoShou-China/aerospace-rl-benchmark} (commit \texttt{165388cb}).

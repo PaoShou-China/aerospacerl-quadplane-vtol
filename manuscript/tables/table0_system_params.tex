@@ -9,10 +9,10 @@
 Physical Parameter & Nominal Value & DR / Stress Range \\
 \midrule
 Total mass $m$ & 2.35~kg & $\pm 10\%$ (+20\% OOD) \\
-Principal inertia $(J_x,J_y,J_z)$ & $(0.51,0.31,0.80)$ & $\pm 10\%$ per axis \\
+Inertia $J_{x,y,z}$ ($\text{kg}\!\cdot\!\text{m}^2$) & $(0.51,0.31,0.80)$ & $\pm 10\%$ \\
 Aft CG offset $\Delta x_{\mathrm{cg}}$ & 3.2~mm & $\pm 10\%$ $(x,y,z)$ \\
 Lift / pusher max.\ thrust & 58.86 / 58.86~N & $\pm 15\%$ \\
-Wing area $S_w$ / $C_{L,\alpha}$ / $e$ & 0.66 / 4.25 / 0.85 & $\pm 8\%$ / $\pm 5\%$ \\
+Wing $S_w$ / $C_{L,\alpha}$ / $e$ & 0.66\,m$^2$, 4.25/rad, 0.85 & $\pm 8\%$ / $\pm 5\%$ \\
 Zero-lift drag $C_{D,0}$ / stall $\alpha_s$ & Baseline / $+14^\circ$ & $\pm 15\%$ / $\pm 10\%$ \\
 Servo rate (aileron / tail) & 300 / 250~deg/s & Hard physical limit \\
 Deadband / backlash / asym. & 1\% / base / 1.0 & $0.5$--$2\times$ / $\pm 30\%$ \\
@@ -21,8 +21,8 @@ Dryden / steady wind & $0.3\times$ / 0~m/s & $0$--$1\times$ / $0$--$8\;\text{m/s
 \midrule
 \multicolumn{3}{@{}l}{\textbf{AeroAlloc-RL (M1/M2) and Shared PPO Settings}} \\
 M1 blending $(V_0, \nu, \kappa_L, \lambda_L)$ & \multicolumn{2}{c}{$8.5\;\text{m/s},\; 2,\; 0.65,\; 0.72$} \\
-M1 QP $(\lambda_{\mathrm{qp}}, w_{r,0}, c_r, w_{a,\min})$ & \multicolumn{2}{c}{$40.0,\; 1.0,\; 4.5,\; 0.18$} \\
-M2 gate $(\alpha_\omega,\eta_\omega,\alpha_q,\eta_q,\alpha_a,\alpha_p)$ & \multicolumn{2}{c}{$0.30,0.55,0.25,0.65,0.70,0.25$} \\
+QP $(\lambda_{\mathrm{qp}},w_{r,0},c_r,w_{a,0},w_{a,\min})$ & \multicolumn{2}{c}{$40,1.0,4.5,1.2,0.18$} \\
+M2 gate $(\alpha_\omega,\eta_\omega,\alpha_q,\alpha_a,\alpha_p)$ & \multicolumn{2}{c}{$0.45,0.35,0.45,0.75,0.50$} \\
 M2 history / PPO network & \multicolumn{2}{c}{$K\!=\!4$ (21-D), $2\!\times\!128$ $\tanh$, Beta} \\
 PPO budget / optimizer & \multicolumn{2}{c}{500 upd.\ (32.8M), lr $3\!\times\!10^{-4}$, $\gamma_{\mathrm{rl}}\!=\!0.99$} \\
 \bottomrule

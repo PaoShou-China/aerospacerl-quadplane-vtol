@@ -1,18 +1,18 @@
 \begin{table}[t]
 \centering
-\caption{Mechanistic Ablation (E3, Realistic Aero + Dryden 0.3 + 18-Param DR) and 40 Hz Single-Step CPU Inference Latency (E6).}
+\caption{Mechanistic Ablation Under Realistic+DR (5 Seeds $\times$ 256 Held-Out Episodes) and 40~Hz Single-Step CPU Inference Latency.}
 \label{tab:ablation}
 \scriptsize
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}} l c c c c @{}}
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}} l c c c c c @{}}
 \toprule
-Variant & SR (\%) $\uparrow$ & $\overline{u_3^2}$ $\downarrow$ & $P_{\mathrm{idx}}$ $\downarrow$ & p99 (ms) $\downarrow$ \\
+Variant & SR (\%) $\uparrow$ & $\overline{\tilde{u}_3^2}$ $\downarrow$ & $P_{\mathrm{idx}}$ $\downarrow$ & $\|\Delta\mathbf{u}\|_2$ $\downarrow$ & p99 (ms) \\
 \midrule
-\textbf{AeroAlloc-RL (Full)} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-w/o Gate ($G\!=\!\alpha I$) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-w/o History (47-D) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-w/o M1 (SE(3) base) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-M1 Only (no RL) & 92.6 & 0.633 & 0.691 & \texttt{[TBD]} \\
+\textbf{AeroAlloc-RL (Full)} & 99.2 $\pm$ 0.6 & 0.673 & 0.958 & 0.142 & 0.846 \\
+w/o Gate ($G\!=\!\alpha I$) & 99.1 $\pm$ 0.7 & 0.653 & 0.955 & 0.180 & --- \\
+w/o History (47-D) & 99.1 $\pm$ 0.8 & 0.673 & 0.964 & 0.088 & --- \\
+w/o M1 (SE(3) base) & 99.6 $\pm$ 0.5 & 0.738$^\dagger$ & 0.948 & 0.132 & --- \\
+M1 Only (no RL) & 89.5 & 0.631 & 0.687 & 0.042 & 0.560 \\
 \bottomrule
 \end{tabular*}
 \end{table}

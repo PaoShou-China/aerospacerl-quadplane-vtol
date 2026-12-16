@@ -1,20 +1,20 @@
 \begin{table*}[t]
 \centering
-\caption{Quantitative Comparison Across Strong Classical and Learning Baselines on Quadplane-VTOL Waypoint Flight (Held-Out Test Set: 256 Episodes $\times$ 5 Independent Seeds for Learned Policies; $\uparrow$ Higher Better, $\downarrow$ Lower Better; Statistical Significance Assessed via Two-Sided Welch's $t$-Test).}
+\caption{Quantitative Comparison Across Strong Classical and Learning Baselines on Quadplane-VTOL Waypoint Flight (Held-Out Test Set: 256 Episodes for Classical Baselines; 256 Episodes $\times$ 5 Independent Seeds for Learned Policies; Columns 3--8 Evaluated Under Realistic+DR; $\uparrow$ Higher Better, $\downarrow$ Lower Better; Best Learned Power/Attitude in \textbf{Bold}, $^\dagger$ Denotes $p<10^{-3}$ vs.\ AeroAlloc-RL via Two-Sided Welch's $t$-Test).}
 \label{tab:main_comparison}
-\footnotesize
-\setlength{\tabcolsep}{3.8pt}
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c c c @{}}
 \toprule
-Method & Calm SR (\%) $\uparrow$ & Real.\ SR (\%) $\uparrow$ & Timeout (\%) $\downarrow$ & Crash (\%) $\downarrow$ & $\overline{u_3^2}$ $\downarrow$ & $P_{\mathrm{idx}}$ $\downarrow$ & Peak $|\phi|$ ($^\circ$) $\downarrow$ \\
+Method & Calm SR (\%) & Real.+DR SR (\%) & TO (\%) & Crash (\%) & $\overline{\tilde{u}_3^2}$ $\downarrow$ & $P_{\mathrm{idx}}$ $\downarrow$ & Peak $|\phi|$ ($^\circ$) \\
 \midrule
-SE(3)+Pusher~\cite{lee2010geometric} & 98.4 & 87.5 & 10.9 & 1.6 & 0.680 & \texttt{[TBD]} & 68.5 \\
-DP-Alloc+INDI (M1, Ours) & \textbf{98.8} & \textbf{92.6} & \textbf{3.5} & 3.9 & \textbf{0.633} & 0.691 & 69.6 \\
-PPO-Scratch & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-BC+PPO & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-Residual-PPO~\cite{johannink2019residual} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+SE(3)+Pusher~\cite{lee2010geometric} & 96.9 & 87.1 & 9.8 & 3.1 & 0.683 & 0.679 & 68.7 \\
+DP-Alloc+INDI (Ours) & 98.8 & 89.5 & 4.3 & 6.3 & 0.631 & 0.687 & 70.0 \\
+PPO-Scratch & 99.4 $\pm$ 0.8 & 99.8 $\pm$ 0.2 & 0.0 & 0.2 & 0.702 $\pm$ 0.049 & 1.378 $\pm$ 0.033$^\dagger$ & 167.4 \\
+BC+PPO & 99.8 $\pm$ 0.5 & 99.8 $\pm$ 0.4 & 0.0 & 0.2 & 0.830 $\pm$ 0.035$^\dagger$ & 1.539 $\pm$ 0.022$^\dagger$ & 169.2 \\
+Residual-PPO~\cite{johannink2019residual} & 99.8 $\pm$ 0.4 & 99.9 $\pm$ 0.2 & 0.0 & 0.1 & 0.756 $\pm$ 0.022$^\dagger$ & 1.184 $\pm$ 0.022$^\dagger$ & 167.9 \\
 \midrule
-\textbf{AeroAlloc-RL (Ours)} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+\textbf{AeroAlloc-RL (Ours)} & 99.7 $\pm$ 0.2 & 99.2 $\pm$ 0.6 & \textbf{0.0} & 0.8 & \textbf{0.673 $\pm$ 0.020} & \textbf{0.958 $\pm$ 0.024} & \textbf{142.2} \\
 \bottomrule
 \end{tabular*}
 \end{table*}
