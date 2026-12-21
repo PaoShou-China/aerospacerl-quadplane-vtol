@@ -1,18 +1,36 @@
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{Mechanistic Ablation Under Realistic+DR (5 Seeds $\times$ 256 Held-Out Episodes) and 40~Hz Single-Step CPU Inference Latency.}
+\caption{Controlled Single-Factor Ablations Under Realistic Turbulence and Domain Randomization (5 Seeds $\times$ \AAProtoEpsPerSeed{} Held-Out Episodes, Sample Mean $\pm$ Unbiased SD) and Full-Loop 40~Hz Single-Step Inference Latency (Batch Size 1, Including Allocator, History Update, Policy Forward Pass, and Gate Clipping; Global Best per Column in \textbf{Bold}).}
 \label{tab:ablation}
 \scriptsize
-\setlength{\tabcolsep}{1.8pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}} l c c c c c @{}}
+\setlength{\tabcolsep}{1.3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c c c c c c c @{}}
 \toprule
-Variant & SR (\%) $\uparrow$ & $\overline{\tilde{u}_3^2}$ $\downarrow$ & $P_{\mathrm{idx}}$ $\downarrow$ & $\|\Delta\mathbf{u}\|_2$ $\downarrow$ & p99 (ms) \\
+\multicolumn{12}{@{}l}{\textbf{Part A: Controlled Single-Factor Ablations} (Realistic Turbulence + DR; Stacked Column Shows Top = CR, Bottom = OOB)} \\
 \midrule
-\textbf{AeroAlloc-RL (Full)} & 99.2 $\pm$ 0.6 & 0.673 & 0.958 & 0.142 & 0.846 \\
-w/o Gate ($G\!=\!\alpha I$) & 99.1 $\pm$ 0.7 & 0.653 & 0.955 & 0.180 & --- \\
-w/o History (47-D) & 99.1 $\pm$ 0.8 & 0.673 & 0.964 & 0.088 & --- \\
-w/o M1 (SE(3) base) & 99.6 $\pm$ 0.5 & 0.738$^\dagger$ & 0.948 & 0.132 & --- \\
-M1 Only (no RL) & 89.5 & 0.631 & 0.687 & 0.042 & 0.560 \\
+Variant & SR (\%) $\uparrow$ & \AApp{CR}{OOB} (\%) $\downarrow$ & TO (\%) $\downarrow$ & $T_{\mathrm{suc}}$ (s) $\downarrow$ & $\overline{\tilde{u}_3^2}$ $\downarrow$ & $P_{\mathrm{idx}}$ $\downarrow$ & $E_{\mathrm{idx}}$ $\downarrow$ & $E_{\mathrm{bat}}$ (J) $\downarrow$ & $\|\Delta\mathbf{u}\|_2$ $\downarrow$ & $|\phi|_{\max}$ ($^\circ$) $\downarrow$ & $|\phi|\!>\!90^\circ$ (\%) $\downarrow$ \\
+\midrule
+\textbf{AeroAlloc-RL (Ours)} & \AAAblAeroAllocSr & \AApp{\AAAblAeroAllocCr}{\AAAblAeroAllocOob} & \AAAblAeroAllocTo & \AAAblAeroAllocTsuc & \AAAblAeroAllocQuTwo & \AAAblAeroAllocPidx & \AAAblAeroAllocEidx & \AAAblAeroAllocEbat & \AAAblAeroAllocDu & \AAAblAeroAllocRoll & \AAAblAeroAllocInv \\
+w/o $\sigma$-Gate (const.\ $\alpha$) & \AAAblAblNoGateSr & \AApp{\AAAblAblNoGateCr}{\AAAblAblNoGateOob} & \AAAblAblNoGateTo & \AAAblAblNoGateTsuc & \AAAblAblNoGateQuTwo & \AAAblAblNoGatePidx & \AAAblAblNoGateEidx & \AAAblAblNoGateEbat & \AAAblAblNoGateDu & \AAAblAblNoGateRoll & \AAAblAblNoGateInv \\
+w/o History (47-D obs.) & \AAAblAblNoHistSr & \AApp{\AAAblAblNoHistCr}{\AAAblAblNoHistOob} & \AAAblAblNoHistTo & \AAAblAblNoHistTsuc & \AAAblAblNoHistQuTwo & \AAAblAblNoHistPidx & \AAAblAblNoHistEidx & \AAAblAblNoHistEbat & \AAAblAblNoHistDu & \AAAblAblNoHistRoll & \AAAblAblNoHistInv \\
+w/o DP-Alloc (SE(3) base) & \AAAblAblSeBaseSr & \AApp{\AAAblAblSeBaseCr}{\AAAblAblSeBaseOob} & \AAAblAblSeBaseTo & \AAAblAblSeBaseTsuc & \AAAblAblSeBaseQuTwo & \AAAblAblSeBasePidx & \AAAblAblSeBaseEidx & \AAAblAblSeBaseEbat & \AAAblAblSeBaseDu & \AAAblAblSeBaseRoll & \AAAblAblSeBaseInv \\
+w/o OCP Reward (bench.) & \AAAblAblNoOcpRewSr & \AApp{\AAAblAblNoOcpRewCr}{\AAAblAblNoOcpRewOob} & \AAAblAblNoOcpRewTo & \AAAblAblNoOcpRewTsuc & \AAAblAblNoOcpRewQuTwo & \AAAblAblNoOcpRewPidx & \AAAblAblNoOcpRewEidx & \AAAblAblNoOcpRewEbat & \AAAblAblNoOcpRewDu & \AAAblAblNoOcpRewRoll & \AAAblAblNoOcpRewInv \\
+\midrule
+DP-Alloc (Ours) & \AAAblDpAllocSr & \AApp{\AAAblDpAllocCr}{\AAAblDpAllocOob} & \AAAblDpAllocTo & \AAAblDpAllocTsuc & \AAAblDpAllocQuTwo & \AAAblDpAllocPidx & \AAAblDpAllocEidx & \AAAblDpAllocEbat & \AAAblDpAllocDu & \AAAblDpAllocRoll & \AAAblDpAllocInv \\
 \bottomrule
 \end{tabular*}
-\end{table}
+\vspace{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c @{\hspace{4pt}}|@{\hspace{4pt}} l c c c c c @{}}
+\toprule
+\multicolumn{12}{@{}l}{\textbf{Part B: Full-Loop Single-Step Latency (ms)} (CPU: \AACpuModel{}, \AACpuThreads{} threads; GPU: \AAGpuModel{})} \\
+\midrule
+Method & Mean & p50 & p95 & p99 & GPU p99 & Method & Mean & p50 & p95 & p99 & GPU p99 \\
+\midrule
+SE(3)+Pusher~\cite{lee2010geometric} & \AAAblSePusherLatCpuMean & \AAAblSePusherLatCpuPfifty & \AAAblSePusherLatCpuPnf & \AAAblSePusherLatCpuPnn & \AAAblSePusherLatGpuPnn & Matched-$\alpha$ Res.-PPO & \AAAblMatchResPpoLatCpuMean & \AAAblMatchResPpoLatCpuPfifty & \AAAblMatchResPpoLatCpuPnf & \AAAblMatchResPpoLatCpuPnn & \AAAblMatchResPpoLatGpuPnn \\
+Active-Set WLS~\cite{harkegard2002efficient} & \AAAblActWlsLatCpuMean & \AAAblActWlsLatCpuPfifty & \AAAblActWlsLatCpuPnf & \AAAblActWlsLatCpuPnn & \AAAblActWlsLatGpuPnn & \textbf{AeroAlloc-RL (Ours)} & \AAAblAeroAllocLatCpuMean & \AAAblAeroAllocLatCpuPfifty & \AAAblAeroAllocLatCpuPnf & \AAAblAeroAllocLatCpuPnn & \AAAblAeroAllocLatGpuPnn \\
+DP-Alloc (Ours) & \AAAblDpAllocLatCpuMean & \AAAblDpAllocLatCpuPfifty & \AAAblDpAllocLatCpuPnf & \AAAblDpAllocLatCpuPnn & \AAAblDpAllocLatGpuPnn & w/o $\sigma$-Gate (const.\ $\alpha$) & \AAAblAblNoGateLatCpuMean & \AAAblAblNoGateLatCpuPfifty & \AAAblAblNoGateLatCpuPnf & \AAAblAblNoGateLatCpuPnn & \AAAblAblNoGateLatGpuPnn \\
+PPO-Scratch~\cite{schulman2017proximal} & \AAAblPpoScratchLatCpuMean & \AAAblPpoScratchLatCpuPfifty & \AAAblPpoScratchLatCpuPnf & \AAAblPpoScratchLatCpuPnn & \AAAblPpoScratchLatGpuPnn & w/o History (47-D obs.) & \AAAblAblNoHistLatCpuMean & \AAAblAblNoHistLatCpuPfifty & \AAAblAblNoHistLatCpuPnf & \AAAblAblNoHistLatCpuPnn & \AAAblAblNoHistLatGpuPnn \\
+Residual-PPO~\cite{johannink2019residual} & \AAAblResPpoLatCpuMean & \AAAblResPpoLatCpuPfifty & \AAAblResPpoLatCpuPnf & \AAAblResPpoLatCpuPnn & \AAAblResPpoLatGpuPnn & w/o DP-Alloc (SE(3) base) & \AAAblAblSeBaseLatCpuMean & \AAAblAblSeBaseLatCpuPfifty & \AAAblAblSeBaseLatCpuPnf & \AAAblAblSeBaseLatCpuPnn & \AAAblAblSeBaseLatGpuPnn \\
+\bottomrule
+\end{tabular*}
+\end{table*}

@@ -1,16 +1,8 @@
-"""Algorithmic innovation candidates for rapid parallel screening on AutoDL RTX 6000D.
+"""LEGACY archival innovation candidates from initial screening.
 
-All candidates strictly operate outside the benchmark environment via `env_wrapper`,
-using 100% causal observations from `obs['policy']` and unchanged benchmark reward.
-
-Innovations:
-  1. TaperGate (C1/C2): Hover-to-cruise tapered quad collective & rotor-rate gating
-     G(q_bar) = diag(a_w*(1-e_w*sig) I3, a_q*(1-e_q*sig), a_a*sig I2, 0, a_p).
-  2. AccelDOB (C3): Causal specific-force residual disturbance observer
-     d_hat_t = (1-beta)*d_hat_{t-1} + beta*clip((v_{w,t}-v_{w,t-1})/dt - a_nom_{t-1}, -d_max, d_max),
-     fed into both M1 force feedforward (-k_dob * m * d_hat) and M2 causal history h_t (body frame).
-  3. StallGuard (C4): Dynamic-pressure-scaled tilt-cone barrier in M1 keeping wing angle
-     of attack inside the high-L/D linear lift envelope during cruise/gusts.
+NOTE: This module is NOT used by the refactored v2 pipeline (``run_train_all.py``
+and ``run_eval_e1_e6.py``). Retained for archival provenance only; the former
+``w_cmd / self.RATE_MAX`` scaling bug has been corrected to ``w_cmd / math.pi``.
 """
 
 import math
@@ -217,7 +209,7 @@ class EnhancedDynamicPressureAllocator(DynamicPressureControlAllocator):
         zero = torch.zeros_like(thr7)
         actions = torch.cat(
             (
-                w_cmd / self.RATE_MAX,
+                w_cmd / math.pi,
                 (2.0 * collective - 1.0)[:, None],
                 a4[:, None],
                 a5[:, None],

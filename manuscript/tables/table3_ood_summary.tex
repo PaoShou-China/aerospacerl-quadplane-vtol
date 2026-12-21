@@ -1,20 +1,50 @@
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{Zero-Shot Wind and Compound OOD Stress Performance (5 Seeds $\times$ 256 Held-Out Episodes: Success Rate \% / Power Index $P_{\mathrm{idx}}$; Best Learned $P_{\mathrm{idx}}$ in \textbf{Bold}).}
+\caption{Zero-Shot Parametric Robustness and Compound Out-of-Distribution / Hover-Transition Stress Tests on Disjoint Held-Out Seeds $\{2000\text{--}2003\}$ (Stacked Cells: Top = Success Rate \% $\pm$ SD, Bottom = Physical Battery Energy $E_{\mathrm{bat}}$ [J] $\pm$ SD; Single-Parameter and Fixed-Plant OOD Regimes Apply Deterministic Parameter Multipliers Without Episode-Wise Domain Randomization; Global Best per Column in \textbf{Bold}).}
 \label{tab:ood_summary}
 \scriptsize
-\setlength{\tabcolsep}{1.0pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}} l c c c c @{}}
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c c c @{}}
 \toprule
-Method & 5\,m/s & 8\,m/s & Storm & Fault \\
+\multicolumn{8}{@{}l}{\textbf{Part A: Turbulence, Steady Wind, and Single-Parameter Mismatch} (Top: SR \%; Bottom: $E_{\mathrm{bat}}$ J)} \\
 \midrule
-SE(3)+Pusher~\cite{lee2010geometric} & 77.3 / 0.72 & 59.8 / 0.77 & 95.7 / 0.65 & 87.1 / 0.68 \\
-DP-Alloc+INDI & 85.2 / 0.69 & 65.2 / 0.71 & 92.6 / 0.61 & 91.8 / 0.69 \\
-PPO-Scratch & 99.8 / 1.39 & 98.8 / 1.38 & 99.3 / 1.30 & 100.0 / 1.38 \\
-BC+PPO & 99.8 / 1.53 & 99.7 / 1.53 & 99.8 / 1.48 & 99.9 / 1.54 \\
-Residual-PPO~\cite{johannink2019residual} & 99.8 / 1.23 & 99.8 / 1.30 & 99.9 / 1.11 & 100.0 / 1.19 \\
+Method & Dry.\ $1.0$ & Wind $5$\,m/s & Wind $8$\,m/s & Mass $1.2\times$ & Thr.\ $0.8\times$ & CG $+32$\,mm & Lag $2$-st. \\
 \midrule
-\textbf{AeroAlloc-RL} & 99.2 / \textbf{1.01} & 98.5 / \textbf{1.10} & 98.8 / \textbf{0.84} & 99.1 / \textbf{0.96} \\
+SE(3)+Pusher~\cite{lee2010geometric} & \AApp{\AAStressDryOneSePusherSr}{\AAStressDryOneSePusherEb} & \AApp{\AAStressWindFiveSePusherSr}{\AAStressWindFiveSePusherEb} & \AApp{\AAStressWindEightSePusherSr}{\AAStressWindEightSePusherEb} & \AApp{\AAStressMassHiSePusherSr}{\AAStressMassHiSePusherEb} & \AApp{\AAStressThrLoSePusherSr}{\AAStressThrLoSePusherEb} & \AApp{\AAStressCgHiSePusherSr}{\AAStressCgHiSePusherEb} & \AApp{\AAStressLagTwoSePusherSr}{\AAStressLagTwoSePusherEb} \\
+Active-Set WLS~\cite{harkegard2002efficient} & \AApp{\AAStressDryOneActWlsSr}{\AAStressDryOneActWlsEb} & \AApp{\AAStressWindFiveActWlsSr}{\AAStressWindFiveActWlsEb} & \AApp{\AAStressWindEightActWlsSr}{\AAStressWindEightActWlsEb} & \AApp{\AAStressMassHiActWlsSr}{\AAStressMassHiActWlsEb} & \AApp{\AAStressThrLoActWlsSr}{\AAStressThrLoActWlsEb} & \AApp{\AAStressCgHiActWlsSr}{\AAStressCgHiActWlsEb} & \AApp{\AAStressLagTwoActWlsSr}{\AAStressLagTwoActWlsEb} \\
+DP-Alloc (Ours) & \AApp{\AAStressDryOneDpAllocSr}{\AAStressDryOneDpAllocEb} & \AApp{\AAStressWindFiveDpAllocSr}{\AAStressWindFiveDpAllocEb} & \AApp{\AAStressWindEightDpAllocSr}{\AAStressWindEightDpAllocEb} & \AApp{\AAStressMassHiDpAllocSr}{\AAStressMassHiDpAllocEb} & \AApp{\AAStressThrLoDpAllocSr}{\AAStressThrLoDpAllocEb} & \AApp{\AAStressCgHiDpAllocSr}{\AAStressCgHiDpAllocEb} & \AApp{\AAStressLagTwoDpAllocSr}{\AAStressLagTwoDpAllocEb} \\
+\midrule
+PPO-Scratch~\cite{schulman2017proximal} & \AApp{\AAStressDryOnePpoScratchSr}{\AAStressDryOnePpoScratchEb} & \AApp{\AAStressWindFivePpoScratchSr}{\AAStressWindFivePpoScratchEb} & \AApp{\AAStressWindEightPpoScratchSr}{\AAStressWindEightPpoScratchEb} & \AApp{\AAStressMassHiPpoScratchSr}{\AAStressMassHiPpoScratchEb} & \AApp{\AAStressThrLoPpoScratchSr}{\AAStressThrLoPpoScratchEb} & \AApp{\AAStressCgHiPpoScratchSr}{\AAStressCgHiPpoScratchEb} & \AApp{\AAStressLagTwoPpoScratchSr}{\AAStressLagTwoPpoScratchEb} \\
+BC-Stable+PPO & \AApp{\AAStressDryOneBcPpoSr}{\AAStressDryOneBcPpoEb} & \AApp{\AAStressWindFiveBcPpoSr}{\AAStressWindFiveBcPpoEb} & \AApp{\AAStressWindEightBcPpoSr}{\AAStressWindEightBcPpoEb} & \AApp{\AAStressMassHiBcPpoSr}{\AAStressMassHiBcPpoEb} & \AApp{\AAStressThrLoBcPpoSr}{\AAStressThrLoBcPpoEb} & \AApp{\AAStressCgHiBcPpoSr}{\AAStressCgHiBcPpoEb} & \AApp{\AAStressLagTwoBcPpoSr}{\AAStressLagTwoBcPpoEb} \\
+Residual-PPO~\cite{johannink2019residual} & \AApp{\AAStressDryOneResPpoSr}{\AAStressDryOneResPpoEb} & \AApp{\AAStressWindFiveResPpoSr}{\AAStressWindFiveResPpoEb} & \AApp{\AAStressWindEightResPpoSr}{\AAStressWindEightResPpoEb} & \AApp{\AAStressMassHiResPpoSr}{\AAStressMassHiResPpoEb} & \AApp{\AAStressThrLoResPpoSr}{\AAStressThrLoResPpoEb} & \AApp{\AAStressCgHiResPpoSr}{\AAStressCgHiResPpoEb} & \AApp{\AAStressLagTwoResPpoSr}{\AAStressLagTwoResPpoEb} \\
+\midrule
+Energy-Aware PPO & \AApp{\AAStressDryOneEnergyPpoSr}{\AAStressDryOneEnergyPpoEb} & \AApp{\AAStressWindFiveEnergyPpoSr}{\AAStressWindFiveEnergyPpoEb} & \AApp{\AAStressWindEightEnergyPpoSr}{\AAStressWindEightEnergyPpoEb} & \AApp{\AAStressMassHiEnergyPpoSr}{\AAStressMassHiEnergyPpoEb} & \AApp{\AAStressThrLoEnergyPpoSr}{\AAStressThrLoEnergyPpoEb} & \AApp{\AAStressCgHiEnergyPpoSr}{\AAStressCgHiEnergyPpoEb} & \AApp{\AAStressLagTwoEnergyPpoSr}{\AAStressLagTwoEnergyPpoEb} \\
+Matched-$\alpha$ Res.-PPO & \AApp{\AAStressDryOneMatchResPpoSr}{\AAStressDryOneMatchResPpoEb} & \AApp{\AAStressWindFiveMatchResPpoSr}{\AAStressWindFiveMatchResPpoEb} & \AApp{\AAStressWindEightMatchResPpoSr}{\AAStressWindEightMatchResPpoEb} & \AApp{\AAStressMassHiMatchResPpoSr}{\AAStressMassHiMatchResPpoEb} & \AApp{\AAStressThrLoMatchResPpoSr}{\AAStressThrLoMatchResPpoEb} & \AApp{\AAStressCgHiMatchResPpoSr}{\AAStressCgHiMatchResPpoEb} & \AApp{\AAStressLagTwoMatchResPpoSr}{\AAStressLagTwoMatchResPpoEb} \\
+History Res.-PPO & \AApp{\AAStressDryOneHistResPpoSr}{\AAStressDryOneHistResPpoEb} & \AApp{\AAStressWindFiveHistResPpoSr}{\AAStressWindFiveHistResPpoEb} & \AApp{\AAStressWindEightHistResPpoSr}{\AAStressWindEightHistResPpoEb} & \AApp{\AAStressMassHiHistResPpoSr}{\AAStressMassHiHistResPpoEb} & \AApp{\AAStressThrLoHistResPpoSr}{\AAStressThrLoHistResPpoEb} & \AApp{\AAStressCgHiHistResPpoSr}{\AAStressCgHiHistResPpoEb} & \AApp{\AAStressLagTwoHistResPpoSr}{\AAStressLagTwoHistResPpoEb} \\
+\midrule
+\textbf{AeroAlloc-RL (Ours)} & \AApp{\AAStressDryOneAeroAllocSr}{\AAStressDryOneAeroAllocEb} & \AApp{\AAStressWindFiveAeroAllocSr}{\AAStressWindFiveAeroAllocEb} & \AApp{\AAStressWindEightAeroAllocSr}{\AAStressWindEightAeroAllocEb} & \AApp{\AAStressMassHiAeroAllocSr}{\AAStressMassHiAeroAllocEb} & \AApp{\AAStressThrLoAeroAllocSr}{\AAStressThrLoAeroAllocEb} & \AApp{\AAStressCgHiAeroAllocSr}{\AAStressCgHiAeroAllocEb} & \AApp{\AAStressLagTwoAeroAllocSr}{\AAStressLagTwoAeroAllocEb} \\
 \bottomrule
 \end{tabular*}
-\end{table}
+\vspace{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c c @{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{Part B: Compound OOD Regimes and Zero-Speed Hover Takeoff Transition} (Top: SR \%; Bottom: $E_{\mathrm{bat}}$ J)} \\
+\midrule
+Method & OOD Storm & Storm+DR & OOD Fault & OOD Deg. & Hover ($v_x\!=\!0$) \\
+\midrule
+SE(3)+Pusher~\cite{lee2010geometric} & \AApp{\AAStressOodStormSePusherSr}{\AAStressOodStormSePusherEb} & \AApp{\AAStressOodStormDrSePusherSr}{\AAStressOodStormDrSePusherEb} & \AApp{\AAStressOodFaultSePusherSr}{\AAStressOodFaultSePusherEb} & \AApp{\AAStressOodDegSePusherSr}{\AAStressOodDegSePusherEb} & \AApp{\AAStressHoverTrSePusherSr}{\AAStressHoverTrSePusherEb} \\
+Active-Set WLS~\cite{harkegard2002efficient} & \AApp{\AAStressOodStormActWlsSr}{\AAStressOodStormActWlsEb} & \AApp{\AAStressOodStormDrActWlsSr}{\AAStressOodStormDrActWlsEb} & \AApp{\AAStressOodFaultActWlsSr}{\AAStressOodFaultActWlsEb} & \AApp{\AAStressOodDegActWlsSr}{\AAStressOodDegActWlsEb} & \AApp{\AAStressHoverTrActWlsSr}{\AAStressHoverTrActWlsEb} \\
+DP-Alloc (Ours) & \AApp{\AAStressOodStormDpAllocSr}{\AAStressOodStormDpAllocEb} & \AApp{\AAStressOodStormDrDpAllocSr}{\AAStressOodStormDrDpAllocEb} & \AApp{\AAStressOodFaultDpAllocSr}{\AAStressOodFaultDpAllocEb} & \AApp{\AAStressOodDegDpAllocSr}{\AAStressOodDegDpAllocEb} & \AApp{\AAStressHoverTrDpAllocSr}{\AAStressHoverTrDpAllocEb} \\
+\midrule
+PPO-Scratch~\cite{schulman2017proximal} & \AApp{\AAStressOodStormPpoScratchSr}{\AAStressOodStormPpoScratchEb} & \AApp{\AAStressOodStormDrPpoScratchSr}{\AAStressOodStormDrPpoScratchEb} & \AApp{\AAStressOodFaultPpoScratchSr}{\AAStressOodFaultPpoScratchEb} & \AApp{\AAStressOodDegPpoScratchSr}{\AAStressOodDegPpoScratchEb} & \AApp{\AAStressHoverTrPpoScratchSr}{\AAStressHoverTrPpoScratchEb} \\
+BC-Stable+PPO & \AApp{\AAStressOodStormBcPpoSr}{\AAStressOodStormBcPpoEb} & \AApp{\AAStressOodStormDrBcPpoSr}{\AAStressOodStormDrBcPpoEb} & \AApp{\AAStressOodFaultBcPpoSr}{\AAStressOodFaultBcPpoEb} & \AApp{\AAStressOodDegBcPpoSr}{\AAStressOodDegBcPpoEb} & \AApp{\AAStressHoverTrBcPpoSr}{\AAStressHoverTrBcPpoEb} \\
+Residual-PPO~\cite{johannink2019residual} & \AApp{\AAStressOodStormResPpoSr}{\AAStressOodStormResPpoEb} & \AApp{\AAStressOodStormDrResPpoSr}{\AAStressOodStormDrResPpoEb} & \AApp{\AAStressOodFaultResPpoSr}{\AAStressOodFaultResPpoEb} & \AApp{\AAStressOodDegResPpoSr}{\AAStressOodDegResPpoEb} & \AApp{\AAStressHoverTrResPpoSr}{\AAStressHoverTrResPpoEb} \\
+\midrule
+Energy-Aware PPO & \AApp{\AAStressOodStormEnergyPpoSr}{\AAStressOodStormEnergyPpoEb} & \AApp{\AAStressOodStormDrEnergyPpoSr}{\AAStressOodStormDrEnergyPpoEb} & \AApp{\AAStressOodFaultEnergyPpoSr}{\AAStressOodFaultEnergyPpoEb} & \AApp{\AAStressOodDegEnergyPpoSr}{\AAStressOodDegEnergyPpoEb} & \AApp{\AAStressHoverTrEnergyPpoSr}{\AAStressHoverTrEnergyPpoEb} \\
+Matched-$\alpha$ Res.-PPO & \AApp{\AAStressOodStormMatchResPpoSr}{\AAStressOodStormMatchResPpoEb} & \AApp{\AAStressOodStormDrMatchResPpoSr}{\AAStressOodStormDrMatchResPpoEb} & \AApp{\AAStressOodFaultMatchResPpoSr}{\AAStressOodFaultMatchResPpoEb} & \AApp{\AAStressOodDegMatchResPpoSr}{\AAStressOodDegMatchResPpoEb} & \AApp{\AAStressHoverTrMatchResPpoSr}{\AAStressHoverTrMatchResPpoEb} \\
+History Res.-PPO & \AApp{\AAStressOodStormHistResPpoSr}{\AAStressOodStormHistResPpoEb} & \AApp{\AAStressOodStormDrHistResPpoSr}{\AAStressOodStormDrHistResPpoEb} & \AApp{\AAStressOodFaultHistResPpoSr}{\AAStressOodFaultHistResPpoEb} & \AApp{\AAStressOodDegHistResPpoSr}{\AAStressOodDegHistResPpoEb} & \AApp{\AAStressHoverTrHistResPpoSr}{\AAStressHoverTrHistResPpoEb} \\
+\midrule
+\textbf{AeroAlloc-RL (Ours)} & \AApp{\AAStressOodStormAeroAllocSr}{\AAStressOodStormAeroAllocEb} & \AApp{\AAStressOodStormDrAeroAllocSr}{\AAStressOodStormDrAeroAllocEb} & \AApp{\AAStressOodFaultAeroAllocSr}{\AAStressOodFaultAeroAllocEb} & \AApp{\AAStressOodDegAeroAllocSr}{\AAStressOodDegAeroAllocEb} & \AApp{\AAStressHoverTrAeroAllocSr}{\AAStressHoverTrAeroAllocEb} \\
+\bottomrule
+\end{tabular*}
+\end{table*}

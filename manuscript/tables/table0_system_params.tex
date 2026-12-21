@@ -1,30 +1,36 @@
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{Quadplane Airframe Parameters, 18-Parameter DR Ranges, and AeroAlloc-RL / PPO Settings.}
+\caption{Quadplane Airframe Parameters, 18-Parameter Domain Randomization (DR) Ranges, and AeroAlloc-RL / PPO / BC-Stable Hyperparameters.}
 \label{tab:sys_params}
-\scriptsize
-\setlength{\tabcolsep}{1.2pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}} l c c @{}}
+{\fontsize{6.2}{7.3}\selectfont
+\setlength{\tabcolsep}{1.1pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c @{\hspace{3pt}}|@{\hspace{3pt}} l c @{}}
 \toprule
-Physical Parameter & Nominal Value & DR / Stress Range \\
+\multicolumn{3}{@{}l|}{\textbf{Plant, Propulsion, Aerodynamics, Sensors \& DR}} & \multicolumn{2}{l}{\textbf{AeroAlloc-RL, OCP Reward \& PPO / BC-Stable}} \\
 \midrule
-Total mass $m$ & 2.35~kg & $\pm 10\%$ (+20\% OOD) \\
-Inertia $J_{x,y,z}$ ($\text{kg}\!\cdot\!\text{m}^2$) & $(0.51,0.31,0.80)$ & $\pm 10\%$ \\
-Aft CG offset $\Delta x_{\mathrm{cg}}$ & 3.2~mm & $\pm 10\%$ $(x,y,z)$ \\
-Lift / pusher max.\ thrust & 58.86 / 58.86~N & $\pm 15\%$ \\
-Wing $S_w$ / $C_{L,\alpha}$ / $e$ & 0.66\,m$^2$, 4.25/rad, 0.85 & $\pm 8\%$ / $\pm 5\%$ \\
-Zero-lift drag $C_{D,0}$ / stall $\alpha_s$ & Baseline / $+14^\circ$ & $\pm 15\%$ / $\pm 10\%$ \\
-Servo rate (aileron / tail) & 300 / 250~deg/s & Hard physical limit \\
-Deadband / backlash / asym. & 1\% / base / 1.0 & $0.5$--$2\times$ / $\pm 30\%$ \\
-Actuator lag / sensor noise & 0 / 1 step & 0--2 / $0.8$--$1.2\times$ \\
-Dryden / steady wind & $0.3\times$ / 0~m/s & $0$--$1\times$ / $0$--$8\;\text{m/s}$ \\
+Parameter & Nominal & DR / Stress & Parameter & Value \\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{AeroAlloc-RL (M1/M2) and Shared PPO Settings}} \\
-M1 blending $(V_0, \nu, \kappa_L, \lambda_L)$ & \multicolumn{2}{c}{$8.5\;\text{m/s},\; 2,\; 0.65,\; 0.72$} \\
-QP $(\lambda_{\mathrm{qp}},w_{r,0},c_r,w_{a,0},w_{a,\min})$ & \multicolumn{2}{c}{$40,1.0,4.5,1.2,0.18$} \\
-M2 gate $(\alpha_\omega,\eta_\omega,\alpha_q,\alpha_a,\alpha_p)$ & \multicolumn{2}{c}{$0.45,0.35,0.45,0.75,0.50$} \\
-M2 history / PPO network & \multicolumn{2}{c}{$K\!=\!4$ (21-D), $2\!\times\!128$ $\tanh$, Beta} \\
-PPO budget / optimizer & \multicolumn{2}{c}{500 upd.\ (32.8M), lr $3\!\times\!10^{-4}$, $\gamma_{\mathrm{rl}}\!=\!0.99$} \\
+Rates (phys/ctrl/pol) & 240/120/40~Hz & $\Delta t\!=\!25\;\text{ms}$ & DP-Alloc $(V_0,\nu,\rho_0)$ & $8.5\;\text{m/s},\,2,\,1.225\;\text{kg/m}^3$ \\
+Total mass $m$ & $2.35\;\text{kg}$ & $\pm 10\%$ ($+20\%$ OOD) & DP-Alloc lift $(\kappa_L,\lambda_L,C_{L,\max})$ & $0.65,\,0.72,\,1.15$ \\
+Inertia $J_{x,y,z}$ ($\text{kg}\!\cdot\!\text{m}^2$) & $(0.51,0.31,0.80)$ & $[-27.1,+33.1]\%^{\mathrm{a}}$ & DP-Alloc upright / $F_{q,z}/mg$ & $[0.35,0.70],\,\ge 0.25$ \\
+CG offset / preload & $3.2\;\text{mm}$ / $0.0213$ & $\pm 16\;\text{mm}^{\mathrm{b}}$ ($+32\;\text{mm}$) & DP-Alloc outer $(k_x,k_v,V_{\max},A_{\max})$ & $3.2,\,3.0,\,20.5\;\text{m/s},\,12.5\;\text{m/s}^2$ \\
+Max thrust (lift/axial) & $58.86/58.86\;\text{N}$ & $\pm 15\%$ ($0.7\times$ OOD) & DP-Alloc $K_R$ ($\text{N}\!\cdot\!\text{m/rad}$) & $\operatorname{diag}(9.6,\,6.0,\,1.30)$ \\
+Motor lag $\tau_m$ / noise & $0.01\;\text{s}$ / $2\%$ & Mult.\ Gaussian & DP-Alloc $K_\omega$ ($\text{N}\!\cdot\!\text{m}\!\cdot\!\text{s/rad}$) & $\operatorname{diag}(2.80,\,1.75,\,0.85)$ \\
+Props ($D\!\times\!P$, m) & $0.30\!\times\!0.18$, $0.33\!\times\!0.25$ & $6200/7000\;\text{rpm}$ & DP-Alloc filt.\ $\dot{\boldsymbol{\omega}}$ $(K_{\mathrm{inc}},\tau_f)$ & $(0.18,0.18,0.05),\,0.06\;\text{s}$ \\
+Battery (4S LiPo) & $8.0\;\text{Ah},\,12\;\text{m}\Omega$ & $3.5$--$4.2\;\text{V}$, $8\;\text{W}$, FM $0.65$ & DP-Alloc clamps $(\dot{\omega}_{\mathrm{ref}},\Delta\dot{\omega},\omega_{\max})$ & $\pm 12,\,\pm 10\;\text{rad/s}^2,\,0.75\pi$ \\
+Rate-PI $(K_p; K_i)$ & $(0.9,0.8,4.0); (.005,.005,.02)$ & $K_d\!=\!0$, lim $\pm 2.0$ & DP-Alloc axial $(\tilde{u}_{7,\mathrm{trim}},k_{p,v},k_{p,f})$ & $0.22,\,0.065,\,0.45$ \\
+Mixer $b_r$ ($\text{N}\!\cdot\!\text{m/u}$) & $(3.50,\,3.50,\,0.1758)$ & $l_x\!=\!l_y\!=\!0.5\;\text{m}$ & DP-Alloc axial $(c_f,c_s,\tilde{u}_{7,\max})$ & $0.35,\,0.35,\,0.92$ \\
+Wing $(S_w,C_{L,\alpha},\alpha_0,e)$ & $0.66\;\text{m}^2,4.25,-2^\circ,0.85$ & $C_{L,\alpha}\!\pm\!8\%, e\!\pm\!5\%$ & DP-Alloc WLS $(b_{a,0,x},b_{a,0,y})$ & $0.032,\,0.026\;\text{m}^3$ \\
+$C_{D,0}$ / wing stall $\alpha_s$ & $0.01$ / $[-9^\circ,+14^\circ]^{\mathrm{c}}$ & $\pm 15\%$ / $\pm 10\%$ & DP-Alloc WLS $(w_{r,0},c_r,w_{a,0},w_{a,\min},\gamma_0)$ & $1.0,4.5,1.2,0.18,490^{\mathrm{e}}$ \\
+Aeroelastic (6 strips) & $f_n\!=\!8\;\text{Hz},\,\zeta\!=\!0.15$ & $V_{\mathrm{div}}\!=\!100\;\text{m/s}$ & Active-Set WLS $(w_r,w_a,\text{iter})$ & $3.0,\,0.5,\,\le 15$ \\
+Atmosphere (hot-humid) & ISA $+15\;\text{K}$ & $q_v\!=\!0.010\;\text{kg/kg}$ & Residual gate $(\alpha_\omega,\eta_\omega,\alpha_q,\eta_q)$ & $0.30,\,0.55,\,0.25,\,0.65$ \\
+Surf.\ (ail./tail) & $\pm 30^\circ/\pm 20^\circ$ & $300/250^\circ/\text{s}$ ($u_6\!\equiv\!0$) & Residual gate $(\alpha_a,\alpha_p)$ / hist. & $0.70,\,0.25$ / $K\!=\!4$ (21-D) \\
+Deadband/backlash & $0.01$ / $0.005$ & $0.5$--$2\times$; asym $0.7$--$1.3\times$ & OCP $(c_q,c_p,c_\Delta,c_{\mathrm{att}},c_{\mathrm{inv}})$ & $(1.5,1.0,5.0,8.0,20.0)\;\text{s}^{-1}$ \\
+Lag / sensor noise & $0$ / $1$-step delay & $\{0,1,2\}$ / $0.8$--$1.2\times^{\mathrm{d}}$ & OCP soft $(\phi_{\mathrm{soft}},\theta_{\mathrm{soft}})$ & $50^\circ,\,35^\circ$ \\
+Dryden / shear $\gamma_s$ & $\sigma\!=\!(3.0,3.0,1.4)\;\text{m/s}$ & $0.3\times$ ($0$--$1\times$); $0.14$ & PPO budget / lr / MLP & 500 upd.\ (32.77M), $3\!\times\!10^{-4}$, $2\!\times\!128$ \\
+Wind / init.\ $v_x$ & $0$ / $6.0\;\text{m/s}$ ($z\!=\!15\;\text{m}$) & $0$--$8\;\text{m/s}$ / $0$ (hover) & BC-Stable / seeds & 15 frz., KL $0.1\!\to\!0$ (200); $\{7,13,21,42,77\}$ \\
 \bottomrule
+\multicolumn{5}{@{}p{\textwidth}@{}}{\tiny $^{\mathrm{a}}$Compounded product of independent mass, isotropic inertia, and per-axis inertia multipliers (rotated from body frame into link-local frames and eigenvalue-projected for the rigid-body triangle inequality), each in $[0.9,1.1]$ ($[0.9^3,1.1^3]=[0.729,1.331]$). $^{\mathrm{b}}$Displacement $(s-1)\times 0.1 \times 1.6\;\text{m}$ per body axis for $s\in[0.9,1.1]$ ($1.20 \Rightarrow +32\;\text{mm}$). $^{\mathrm{c}}$Horizontal and vertical tails stall at $\pm 9^\circ$ ($e=0.90$). $^{\mathrm{d}}$Base 60~Hz sigmas $(\sigma_\omega,\sigma_\theta,\sigma_v,\sigma_p)=(0.005\;\text{rad/s},0.005\;\text{rad},0.1\;\text{m/s},0.2\;\text{m})$ scaled by $\sqrt{40/60}$ at 40~Hz (gyro bias step $10^{-4}\sqrt{60/40}$, clamped to $\pm 0.02\;\text{rad/s}$). $^{\mathrm{e}}$Yields $\lambda_x=\lambda_y=\gamma_0/3.50^2=40.0\;\text{N}^{-2}\!\cdot\!\text{m}^{-2}$ and $\lambda_z=\gamma_0/0.1758^2=1.585\times 10^4\;\text{N}^{-2}\!\cdot\!\text{m}^{-2}$.}
 \end{tabular*}
-\end{table}
+}
+\end{table*}

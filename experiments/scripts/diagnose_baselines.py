@@ -72,8 +72,8 @@ def diagnose(label, env_kwargs, seeds=(2000,), num_envs=256):
             ep_steps += active.float()
             prev_suc = env.completed_successes.clone()
             prev_ti = env.target_index.clone()
-            prev_crashes = float(env.completed_metrics["crashes"].item())
-            prev_oob = float(env.completed_metrics["out_of_bounds"].item())
+            prev_crashes = float(env.completed_metrics["crashes"].sum().item())
+            prev_oob = float(env.completed_metrics["out_of_bounds"].sum().item())
             obs, _, term, trunc, _ = env.step(act)
             newly_done = (term | trunc) & active
             if newly_done.any():
@@ -102,8 +102,8 @@ def diagnose(label, env_kwargs, seeds=(2000,), num_envs=256):
                         stats["fail_v"].append(float(ep_v[idx]) / s_len)
                 done_seen |= newly_done
             ctl.reset_idx(term | trunc)
-        stats["fail_reason_crash_only"] += int(env.completed_metrics["crashes"].item())
-        stats["fail_reason_oob"] += int(env.completed_metrics["out_of_bounds"].item())
+        stats["fail_reason_crash_only"] += int(env.completed_metrics["crashes"].sum().item())
+        stats["fail_reason_oob"] += int(env.completed_metrics["out_of_bounds"].sum().item())
         env.close()
 
     n = max(stats["episodes"], 1)

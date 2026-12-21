@@ -9,6 +9,7 @@
 \definecolor{steel}{RGB}{43,138,158}
 \definecolor{amber}{RGB}{217,138,43}
 \definecolor{rust}{RGB}{184,58,58}
+\definecolor{pine}{RGB}{63,125,88}
 \definecolor{muted}{RGB}{74,85,96}
 \definecolor{tintbg}{RGB}{248,250,252}
 \definecolor{tintbox}{RGB}{234,242,248}
@@ -31,12 +32,11 @@
 ]
 
 % =====================================================================
-% ZONE A: QUADPLANE PLANT & NOISY SENSOR
+% ZONE A: QUADPLANE PLANT & NOISY DELAYED SENSOR
 % =====================================================================
-\node[box, minimum width=2.55cm, minimum height=1.52cm] (plant) at (0, 2.38) {};
-\node[font=\footnotesize\bfseries, ink] at (0, 2.95) {Quadplane Plant};
-% Mini quadplane silhouette
-\begin{scope}[shift={(-0.24, 2.32)}, scale=0.38]
+\node[box, minimum width=2.65cm, minimum height=1.56cm] (plant) at (0, 2.40) {};
+\node[font=\footnotesize\bfseries, ink] at (0, 2.98) {Quadplane Plant};
+\begin{scope}[shift={(-0.24, 2.34)}, scale=0.38]
     \draw[ink, line width=0.7pt, fill=tintbox] (-0.24, -1.15) -- (0.20, -1.15) -- (0.24, 1.15) -- (-0.24, 1.15) -- cycle;
     \draw[ink, line width=0.7pt, fill=white] (-1.05, -0.09) -- (0.95, -0.10) -- (1.15, 0) -- (0.95, 0.10) -- (-1.05, 0.09) -- cycle;
     \draw[ink, line width=0.65pt, fill=tintbox] (-1.15, -0.46) -- (-0.86, -0.42) -- (-0.86, 0.42) -- (-1.15, 0.46) -- cycle;
@@ -48,106 +48,111 @@
     }
     \draw[->, rust, line width=0.8pt] (1.18, 0) -- (1.68, 0);
 \end{scope}
-% Mini wind waves
-\begin{scope}[shift={(0.72, 2.42)}]
+\begin{scope}[shift={(0.72, 2.44)}]
     \draw[->, rust, line width=0.6pt] (0.38, 0.10) .. controls (0.25, 0.18) and (0.14, 0.02) .. (0.02, 0.10);
     \draw[->, rust, line width=0.6pt] (0.38, -0.10) .. controls (0.25, -0.02) and (0.14, -0.18) .. (0.02, -0.10);
     \node[font=\scriptsize, rust] at (0.18, -0.34) {$\mathbf{w},\,\boldsymbol{\xi}$};
 \end{scope}
-\node[font=\scriptsize, ink] at (0, 1.76) {$SE(3)$ + Wind + DR};
+\node[font=\tiny, ink] at (0, 1.78) {240\,Hz $\mathrm{SE}(3)$ + 6-strip + 4S + DR};
 
 % Sensor box
-\node[box, minimum width=2.55cm, minimum height=0.96cm] (sensor) at (0, 0.28) {};
-\node[font=\footnotesize\bfseries, ink] at (0, 0.58) {Sensor ($z^{-1}$)};
-\draw[steel, line width=0.7pt] (-0.98, 0.12) -- (-0.84, 0.22) -- (-0.70, 0.06) -- (-0.56, 0.26) -- (-0.42, 0.10) -- (-0.28, 0.20);
-\node[font=\footnotesize, ink] at (0.48, 0.16) {$\mathbf{o}_t\in\mathbb{R}^{47}$};
+\node[box, minimum width=2.65cm, minimum height=0.98cm] (sensor) at (0, 0.24) {};
+\node[font=\footnotesize\bfseries, ink] at (0, 0.55) {Sensor ($z^{-1}$)};
+\draw[steel, line width=0.7pt] (-1.00, 0.10) -- (-0.86, 0.20) -- (-0.72, 0.04) -- (-0.58, 0.24) -- (-0.44, 0.08) -- (-0.30, 0.18);
+\node[font=\footnotesize, ink] at (0.48, 0.13) {$\mathbf{o}_t\in\mathbb{R}^{47}$};
 
 % =====================================================================
 % ZONE B UPPER: M1 DYNAMIC-PRESSURE ALLOCATOR
 % =====================================================================
-\node[m1box, minimum width=3.05cm, minimum height=1.42cm] (m1a) at (3.78, 2.40) {};
-\node[font=\footnotesize\bfseries, navy] at (3.78, 2.93) {M1a: Lift Offload};
-% Mini sigma(q) S-curve
-\begin{scope}[shift={(2.45, 1.90)}]
-    \draw[->, ink, line width=0.55pt] (0, 0) -- (1.08, 0) node[right=-1pt, font=\scriptsize] {$\bar{q}$};
+\node[m1box, minimum width=3.35cm, minimum height=1.60cm] (m1a) at (3.96, 2.42) {};
+\node[font=\footnotesize\bfseries, navy] at (3.96, 3.01) {M1a: Lift Offload};
+\begin{scope}[shift={(2.44, 1.88)}]
+    \draw[->, ink, line width=0.55pt] (0, 0) -- (0.98, 0) node[below=-0.5pt, font=\scriptsize] {$\hat{\bar{q}}$};
     \draw[->, ink, line width=0.55pt] (0, 0) -- (0, 0.74);
-    \draw[navy, line width=0.95pt] plot[smooth, domain=0:0.96] (\x, {0.66*(\x^3)/(\x^3 + 0.45^3)});
-    \draw[steel, line width=0.75pt, densely dashed] plot[smooth, domain=0:0.96] (\x, {0.66*(1 - (\x^3)/(\x^3 + 0.45^3))});
-    \node[font=\scriptsize, navy] at (0.76, 0.62) {$\sigma$};
+    \draw[navy, line width=0.95pt] plot[smooth, domain=0:0.88] (\x, {0.66*(\x^2)/(\x^2 + 0.40^2)});
+    \draw[steel, line width=0.75pt, densely dashed] plot[smooth, domain=0:0.88] (\x, {0.66*(1 - (\x^2)/(\x^2 + 0.40^2))});
+    \node[font=\scriptsize, navy] at (0.72, 0.62) {$\sigma$};
 \end{scope}
-\node[font=\footnotesize, ink, align=left] at (4.48, 2.28) {$\hat{L}_w\Rightarrow\mathbf{F}_q$\\$\boldsymbol{\tau}_{\mathrm{des}}$\scriptsize\,(INDI)};
+\node[font=\scriptsize, ink, align=left] at (4.68, 2.30) {$\hat{L}_w\Rightarrow \mathbf{F}_q, u_{3,7}$\\$\boldsymbol{\tau}_{\mathrm{des}}$ (SE(3)\\[-1pt]$+$ filt.\ $\hat{\dot{\boldsymbol{\omega}}}_f$)};
 
-% M1b: Weighted QP Allocation (wider box with generous margin around equation)
-\node[m1box, minimum width=4.25cm, minimum height=1.52cm] (m1b) at (8.10, 2.40) {};
-\node[font=\footnotesize\bfseries, navy] at (8.10, 2.97) {M1b: Weighted QP Alloc.};
-\node[font=\scriptsize, ink] at (8.10, 2.54) {$\min\|\mathbf{u}_m\|_{W}^2\!+\!\lambda_{\mathrm{qp}}\|B_m\mathbf{u}_m\!-\!\boldsymbol{\tau}_{\mathrm{des}}\|^2$};
-\draw[steel, fill=tintbox, line width=0.6pt] (6.40, 1.80) rectangle (7.60, 2.08);
-\node[font=\scriptsize, navy] at (7.00, 1.94) {Rotors};
-\draw[->, navy, line width=0.7pt] (7.68, 1.94) -- (8.46, 1.94) node[midway, above=-1pt, font=\scriptsize] {$\bar{q}\!\uparrow$};
-\draw[amber, fill=tintgate, line width=0.6pt] (8.54, 1.80) rectangle (9.80, 2.08);
-\node[font=\scriptsize, amber] at (9.17, 1.94) {Surfaces};
+% M1b: Exact Bounded WLS Allocation (with 1/2 factor explicitly included)
+\node[m1box, minimum width=4.55cm, minimum height=1.66cm] (m1b) at (8.50, 2.42) {};
+\node[font=\footnotesize\bfseries, navy] at (8.50, 3.03) {M1b: Bounded WLS Alloc.};
+\node[font=\scriptsize, ink] at (8.50, 2.66) {$\min\,\tfrac{1}{2}\|\mathbf{u}_m\|_{W}^2\!+\!\tfrac{1}{2}\|B_m\mathbf{u}_m\!-\!\boldsymbol{\tau}_{\mathrm{des}}\|_{\Lambda}^2$};
+\node[font=\tiny, muted] at (8.50, 2.39) {s.t.\ $|u_{r,i}|\!\le\!2,\;|\delta_{a,e}|\!\le\!1$ (exact 2-D KKT)};
+\draw[steel, fill=tintbox, line width=0.6pt] (6.60, 1.72) rectangle (7.90, 2.02);
+\node[font=\scriptsize, navy] at (7.25, 1.87) {Rotors $u_{r}$};
+\draw[->, navy, line width=0.7pt] (7.98, 1.87) -- (8.96, 1.87) node[midway, above=-1pt, font=\scriptsize] {$\hat{\bar{q}}\!\uparrow$};
+\draw[amber, fill=tintgate, line width=0.6pt] (9.04, 1.72) rectangle (10.38, 2.02);
+\node[font=\scriptsize, amber] at (9.71, 1.87) {Surfaces $\delta$};
 
 % =====================================================================
 % ZONE B LOWER: M2 AUTHORITY-GATED RESIDUAL POLICY
 % =====================================================================
-\node[m2box, fill=white, minimum width=2.45cm, minimum height=1.34cm] (m2a) at (3.48, 0.28) {};
-\node[font=\footnotesize\bfseries, navy] at (3.48, 0.78) {M2a: History};
+\node[m2box, fill=white, minimum width=2.45cm, minimum height=1.38cm] (m2a) at (3.52, 0.24) {};
+\node[font=\footnotesize\bfseries, navy] at (3.52, 0.76) {M2a: History};
 \foreach \i/\lbl/\op in {0/$t\!-\!3$/12, 1/$t\!-\!2$/24, 2/$t\!-\!1$/38, 3/$t$/55} {
-    \draw[navy, fill=steel!\op!white, line width=0.55pt] (2.40 + \i*0.54, 0.06) rectangle (2.88 + \i*0.54, 0.50);
-    \node[font=\scriptsize, ink] at (2.64 + \i*0.54, 0.28) {\lbl};
+    \draw[navy, fill=steel!\op!white, line width=0.55pt] (2.44 + \i*0.54, 0.03) rectangle (2.92 + \i*0.54, 0.47);
+    \node[font=\scriptsize, ink] at (2.68 + \i*0.54, 0.25) {\lbl};
 }
-\node[font=\scriptsize, ink] at (3.48, -0.20) {$\mathbf{h}_t \in \mathbb{R}^{21}$};
+\node[font=\tiny, ink] at (3.52, -0.22) {$\mathbf{h}_t\!\in\!\mathbb{R}^{21}$ (valid-norm $K\!=\!4$)};
 
 % M2b: Residual Actor
-\node[m2box, minimum width=2.35cm, minimum height=1.34cm] (m2b) at (6.55, 0.28) {};
-\node[font=\footnotesize\bfseries, navy] at (6.55, 0.78) {M2b: Actor $\pi_\theta$};
-\begin{scope}[shift={(5.72, -0.22)}]
-    \foreach \idx/\y in {1/0.10, 2/0.33, 3/0.56, 4/0.79} {
-        \node[circle, draw=navy, fill=white, inner sep=0pt, minimum size=3.8pt] (in\idx) at (0, \y) {};
+\node[m2box, minimum width=2.30cm, minimum height=1.38cm] (m2b) at (6.50, 0.24) {};
+\node[font=\footnotesize\bfseries, navy] at (6.50, 0.76) {M2b: Actor $\pi_\theta$};
+\begin{scope}[shift={(5.68, -0.22)}]
+    \foreach \idx/\y in {1/0.12, 2/0.34, 3/0.56, 4/0.78} {
+        \node[circle, draw=navy, fill=white, inner sep=0pt, minimum size=3.6pt] (in\idx) at (0, \y) {};
     }
-    \foreach \idx/\y in {1/0.16, 2/0.44, 3/0.72} {
-        \node[circle, draw=navy, fill=steel!35!white, inner sep=0pt, minimum size=4.0pt] (ha\idx) at (0.55, \y) {};
-        \node[circle, draw=navy, fill=steel!35!white, inner sep=0pt, minimum size=4.0pt] (hb\idx) at (1.10, \y) {};
+    \foreach \idx/\y in {1/0.18, 2/0.45, 3/0.72} {
+        \node[circle, draw=navy, fill=steel!35!white, inner sep=0pt, minimum size=3.8pt] (ha\idx) at (0.54, \y) {};
+        \node[circle, draw=navy, fill=steel!35!white, inner sep=0pt, minimum size=3.8pt] (hb\idx) at (1.08, \y) {};
     }
-    \foreach \idx/\y in {1/0.22, 2/0.44, 3/0.66} {
-        \node[circle, draw=amber, fill=tintgate, inner sep=0pt, minimum size=3.8pt] (out\idx) at (1.65, \y) {};
+    \foreach \idx/\y in {1/0.22, 2/0.45, 3/0.68} {
+        \node[circle, draw=amber, fill=tintgate, inner sep=0pt, minimum size=3.6pt] (out\idx) at (1.62, \y) {};
     }
-    \foreach \ia in {1,2,3,4} {
-        \foreach \ib in {1,2,3} {
-            \draw[navy!50, line width=0.4pt] (in\ia) -- (ha\ib);
-        }
-    }
-    \foreach \ia in {1,2,3} {
-        \foreach \ib in {1,2,3} {
-            \draw[navy!50, line width=0.4pt] (ha\ia) -- (hb\ib);
-            \draw[navy!50, line width=0.4pt] (hb\ia) -- (out\ib);
-        }
-    }
+    \foreach \ia in {1,2,3,4} { \foreach \ib in {1,2,3} { \draw[navy!50, line width=0.4pt] (in\ia) -- (ha\ib); } }
+    \foreach \ia in {1,2,3} { \foreach \ib in {1,2,3} { \draw[navy!50, line width=0.4pt] (ha\ia) -- (hb\ib); \draw[navy!50, line width=0.4pt] (hb\ia) -- (out\ib); } }
 \end{scope}
+\node[font=\tiny, muted] at (6.50, -0.28) {$2\!\times\!128\;\tanh$, Beta};
 
-% M2c: Authority Gate
-\node[gatebox, minimum width=2.45cm, minimum height=1.34cm] (m2c) at (9.65, 0.28) {};
-\node[font=\footnotesize\bfseries, amber] at (9.65, 0.78) {Authority Gate};
-\node[circle, draw=amber, fill=white, line width=0.7pt, inner sep=0pt, minimum size=0.40cm, font=\footnotesize, text=amber] (mul) at (8.92, 0.28) {$\times$};
-\node[font=\scriptsize, amber] at (8.92, -0.10) {$G(\hat{\bar{q}})$};
-\begin{scope}[shift={(9.42, -0.02)}]
-    \draw[ink, line width=0.55pt] (0, 0) -- (1.22, 0);
-    \filldraw[fill=steel!70!white, draw=navy, line width=0.5pt] (0.08, 0) rectangle (0.34, 0.42);
-    \filldraw[fill=amber!65!white, draw=amber, line width=0.5pt] (0.48, 0) rectangle (0.74, 0.54);
-    \draw[ink, line width=0.75pt] (0.88, 0.02) -- (1.14, 0.02);
-    \node[font=\scriptsize, navy] at (0.21, -0.15) {$\omega$};
-    \node[font=\scriptsize, amber] at (0.61, -0.15) {$\delta$};
-    \node[font=\scriptsize, ink] at (1.01, -0.15) {$a_6$};
+% M2c: Authority Gate G(q_hat) — ALL 5 channel groups including u_3 and u_7
+\node[gatebox, minimum width=3.20cm, minimum height=1.46cm] (m2c) at (9.88, 0.24) {};
+\node[font=\footnotesize\bfseries, amber] at (9.88, 0.80) {Authority Gate $G(\hat{\bar{q}})$};
+\node[circle, draw=amber, fill=white, line width=0.7pt, inner sep=0pt, minimum size=0.38cm, font=\footnotesize, text=amber] (mul) at (8.62, 0.20) {$\times$};
+\begin{scope}[shift={(8.98, -0.04)}]
+    \draw[ink, line width=0.55pt] (0, 0) -- (2.28, 0);
+    % u0-2 (omega): alpha_w*(1-eta_w*sig)
+    \filldraw[fill=steel!75!white, draw=navy, line width=0.45pt] (0.06, 0) rectangle (0.36, 0.32);
+    \node[font=\tiny, navy] at (0.21, -0.13) {$\omega$};
+    \node[font=\tiny, muted] at (0.21, 0.42) {$\downarrow\!\sigma$};
+    % u3 (quad collective): alpha_q*(1-eta_q*sig)
+    \filldraw[fill=steel!45!white, draw=navy, line width=0.45pt] (0.50, 0) rectangle (0.80, 0.27);
+    \node[font=\tiny, navy] at (0.65, -0.13) {$u_3$};
+    \node[font=\tiny, muted] at (0.65, 0.37) {$\downarrow\!\sigma$};
+    % u4-5 (aero delta): alpha_a*sig
+    \filldraw[fill=amber!65!white, draw=amber, line width=0.45pt] (0.94, 0) rectangle (1.24, 0.40);
+    \node[font=\tiny, amber] at (1.09, -0.13) {$\delta$};
+    \node[font=\tiny, amber] at (1.09, 0.50) {$\uparrow\!\sigma$};
+    % u6 (dead): 0
+    \draw[ink, line width=0.8pt] (1.38, 0.02) -- (1.68, 0.02);
+    \node[font=\tiny, ink] at (1.53, -0.13) {$u_6$};
+    \node[font=\tiny, muted] at (1.53, 0.13) {$0$};
+    % u7 (pusher): alpha_p
+    \filldraw[fill=pine!60!white, draw=pine, line width=0.45pt] (1.82, 0) rectangle (2.12, 0.24);
+    \node[font=\tiny, pine] at (1.97, -0.13) {$u_7$};
+    \node[font=\tiny, pine] at (1.97, 0.34) {$\alpha_p$};
 \end{scope}
+\node[font=\tiny, muted] at (9.88, -0.34) {$(1\!-\!\eta_q\sigma)$ tapered $u_3$};
 
 % =====================================================================
 % ZONE C: SUMMING JUNCTION & SATURATION LIMITER
 % =====================================================================
-\node[sum] (sum) at (11.75, 1.40) {$+$};
+\node[sum] (sum) at (12.22, 1.38) {$+$};
 
-\node[box, draw=navy, line width=0.85pt, minimum width=1.60cm, minimum height=1.18cm] (clip) at (13.20, 1.40) {};
-\node[font=\footnotesize\bfseries, navy] at (13.20, 1.80) {Box Clip};
-\begin{scope}[shift={(13.20, 1.28)}]
+\node[box, draw=navy, line width=0.85pt, minimum width=1.60cm, minimum height=1.18cm] (clip) at (13.66, 1.38) {};
+\node[font=\footnotesize\bfseries, navy] at (13.66, 1.78) {Box Clip};
+\begin{scope}[shift={(13.66, 1.26)}]
     \draw[muted, line width=0.45pt] (-0.54, 0) -- (0.54, 0);
     \draw[muted, line width=0.45pt] (0, -0.26) -- (0, 0.26);
     \draw[navy, line width=1.05pt] (-0.48, -0.18) -- (-0.18, -0.18) -- (0.18, 0.18) -- (0.48, 0.18);
@@ -157,8 +162,8 @@
 
 % Offline PPO strip
 \node[rectangle, draw=ink, fill=white, densely dotted, line width=0.7pt,
-      minimum width=5.60cm, minimum height=0.46cm, font=\footnotesize, text=ink] (offline) at (6.55, -1.08)
-    {Offline PPO + Domain Randomization};
+      minimum width=6.10cm, minimum height=0.46cm, font=\scriptsize, text=ink] (offline) at (6.50, -1.10)
+    {Offline PPO + OCP-Aligned Reward + 18-Param DR};
 
 % =====================================================================
 % BACKGROUND ZONE FRAMES
@@ -180,21 +185,21 @@
 % =====================================================================
 \draw[wire] (plant.south) -- (sensor.north);
 
-\coordinate (obs_tap) at (1.76, 0.28);
+\coordinate (obs_tap) at (1.82, 0.24);
 \draw[wire] (sensor.east) -- (m2a.west);
-\node[font=\footnotesize, text=ink, fill=white, inner sep=1pt] at (1.76, 0.56) {$\mathbf{o}_t$};
+\node[font=\footnotesize, text=ink, fill=white, inner sep=1pt] at (1.82, 0.54) {$\mathbf{o}_t$};
 \node[junc] at (obs_tap) {};
 \draw[wire] (obs_tap) |- (m1a.west);
 
 \draw[wire, steel] (m1a.east) -- (m1b.west);
 \draw[wire, steel] (m1b.east) -| (sum.north);
-\node[font=\footnotesize, text=steel, fill=white, inner sep=1.2pt] at (11.18, 2.66) {$\mathbf{u}_{\mathrm{alloc},t}$};
+\node[font=\footnotesize, text=steel, fill=white, inner sep=1.2pt] at (11.62, 2.68) {$\mathbf{u}_{\mathrm{alloc},t}$};
 
-% Dashed authority/allocator bus (cleanly separated in the vertical gap)
-\draw[dashwire] (m1b.south) -- ++(0,-0.28) coordinate (bus_r) -| (m2a.north);
-\node[font=\scriptsize, text=steel, fill=tintbg, inner sep=1pt] at (6.35, 1.49) {$\mathbf{u}_{\mathrm{alloc},t},\,\sigma(\hat{\bar{q}}_t)$};
-\draw[dashwire, amber] (m1a.south) ++(0.65,0) |- ($(m2c.north)+(0,0.20)$) -- (m2c.north);
-\node[font=\scriptsize, text=amber, fill=tintbg, inner sep=1pt] at (9.65, 1.32) {$\sigma(\hat{\bar{q}}_t)$};
+% Dashed authority/allocator bus
+\draw[dashwire] (m1b.south) -- ++(0,-0.22) -| (m2a.north);
+\node[font=\scriptsize, text=steel, fill=tintbg, inner sep=1pt] at (6.45, 1.49) {$\mathbf{u}_{\mathrm{alloc},t},\,\sigma(\hat{\bar{q}}_t)$};
+\draw[dashwire, amber] (m1a.south) ++(0.75,0) |- ($(m2c.north)+(0,0.20)$) -- (m2c.north);
+\node[font=\scriptsize, text=amber, fill=tintbg, inner sep=1pt, anchor=south west] at (9.96, 1.18) {$\sigma(\hat{\bar{q}}_t)$};
 
 \draw[wire, navy] (m2a.east) -- (m2b.west) node[midway, above, font=\scriptsize] {$\tilde{\mathbf{o}}_t$};
 \draw[wire, navy] (m2b.east) -- (m2c.west) node[midway, above, font=\scriptsize] {$\mathbf{r}_{\theta,t}$};
@@ -203,14 +208,14 @@
 \draw[wire, navy] (sum.east) -- (clip.west);
 
 % Feedback rail below offline box
-\draw[wire, densely dashed, ink] (clip.south) -- ++(0, -2.42) -| (-1.86, 2.38) -- (plant.west);
-\node[font=\footnotesize, ink, fill=white, inner sep=1.5pt] at (12.15, -0.60) {$\mathbf{u}_t \in \mathbb{R}^8$};
+\draw[wire, densely dashed, ink] (clip.south) -- ++(0, -2.44) -| (-1.92, 2.40) -- (plant.west);
+\node[font=\footnotesize, ink, fill=white, inner sep=1.5pt] at (12.60, -0.62) {$\mathbf{u}_t \in \mathbb{R}^8$};
 
 % Offline PPO update
 \draw[dotwire] (offline.north) -- (m2b.south) node[midway, right, font=\scriptsize, ink] {$\theta$};
 
-% Compact legible legend
-\node[font=\scriptsize, text=ink, anchor=west, align=left] at (-1.52, -1.08)
+% Legend
+\node[font=\scriptsize, text=ink, anchor=west, align=left] at (-1.56, -1.10)
     {Solid: 40 Hz path\\[-1pt]Dashed: feedback / $\sigma$\\[-1pt]Dotted: offline PPO};
 
 \end{tikzpicture}
